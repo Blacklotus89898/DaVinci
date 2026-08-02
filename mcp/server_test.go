@@ -468,6 +468,61 @@ func TestUpdateSection(t *testing.T) {
 	}
 }
 
+func TestUpdateSectionFencedHashComment(t *testing.T) {
+	// Regression: "# after maintenance:" inside a ```bash fence was treated as a
+	// heading, so rewriting the *previous* section truncated the file there and
+	// destroyed the rest of the canonical markdown source.
+	base := "# Drain Node\n\n" +
+		"## Procedure\n\n" +
+		"```bash\n" +
+		"kubectl drain <node> --ignore-daemonsets\n" +
+		"# after maintenance:\n" +
+		"kubectl uncordon <node>\n" +
+		"```\n\n" +
+		"## Notes\n\nRespect PodDisruptionBudgets.\n"
+
+	// Updating a later section must leave the fenced section fully intact.
+	out := updateSection(base, "Notes", "Always check PDBs first.")
+	for _, want := range []string{"kubectl drain", "# after maintenance:", "kubectl uncordon", "```"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("fenced content lost after update; missing %q:\n%s", want, out)
+		}
+	}
+	if !strings.Contains(out, "Always check PDBs first.") {
+		t.Errorf("new content missing:\n%s", out)
+	}
+	if strings.Contains(out, "Respect PodDisruptionBudgets.") {
+		t.Errorf("old content should have been replaced:\n%s", out)
+	}
+
+	// Replacing the fenced section itself must not leave a truncated fence behind,
+	// and must still preserve the following section.
+	out2 := updateSection(base, "Procedure", "new procedure body")
+	if !strings.Contains(out2, "## Notes") || !strings.Contains(out2, "Respect PodDisruptionBudgets.") {
+		t.Errorf("following section lost:\n%s", out2)
+	}
+	if strings.Contains(out2, "kubectl uncordon") {
+		t.Errorf("old fenced body should have been replaced wholesale:\n%s", out2)
+	}
+}
+
+func TestUpdateSectionIgnoresFencedTargetHeading(t *testing.T) {
+	// A line that looks exactly like the target heading but sits inside a fence
+	// (e.g. a doc showing markdown examples) must not be mistaken for the section.
+	base := "# Doc\n\n" +
+		"## Example\n\n" +
+		"````\n## Alpha\nnot a real section\n````\n\n" +
+		"## Alpha\n\nreal alpha body\n"
+
+	out := updateSection(base, "Alpha", "updated alpha")
+	if !strings.Contains(out, "not a real section") {
+		t.Errorf("fenced sample markdown was clobbered:\n%s", out)
+	}
+	if !strings.Contains(out, "updated alpha") || strings.Contains(out, "real alpha body") {
+		t.Errorf("real Alpha section was not updated:\n%s", out)
+	}
+}
+
 func TestNegotiateVersion(t *testing.T) {
 	cases := []struct {
 		client string

@@ -24,6 +24,9 @@ type Chunk struct {
 //   - Each ## heading starts a new chunk.
 //   - Each ### heading starts a new chunk whose heading is prefixed with the
 //     parent ## heading ("Parent / Child") to preserve context.
+//   - Lines inside a fenced code block (``` or ~~~) are never treated as
+//     headings, so a shell comment like "# after maintenance:" stays with its
+//     surrounding commands instead of splitting the chunk.
 //   - Chunks whose content exceeds maxChunkChars are split at paragraph
 //     boundaries with an index suffix on the heading ("Heading (2)", etc.).
 func Split(markdown string) []Chunk {
@@ -33,6 +36,7 @@ func Split(markdown string) []Chunk {
 	var heading strings.Builder
 	var content strings.Builder
 	var parentH2 string // current ## heading context for ### chunks
+	var fence FenceTracker
 
 	flush := func() {
 		h := strings.TrimSpace(heading.String())
@@ -47,25 +51,33 @@ func Split(markdown string) []Chunk {
 	scanner := bufio.NewScanner(strings.NewReader(markdown))
 	for scanner.Scan() {
 		line := scanner.Text()
+
+		// Fenced code blocks are opaque: nothing inside them can start a chunk.
+		if fence.Track(line) {
+			content.WriteString(line)
+			content.WriteByte('\n')
+			continue
+		}
+
+		level, text, isHeading := HeadingLevel(line)
 		switch {
-		case strings.HasPrefix(line, "### "):
+		case isHeading && level == 3:
 			flush()
-			sub := strings.TrimPrefix(line, "### ")
 			if parentH2 != "" {
-				heading.WriteString(parentH2 + " / " + sub)
+				heading.WriteString(parentH2 + " / " + text)
 			} else {
-				heading.WriteString(sub)
+				heading.WriteString(text)
 			}
-		case strings.HasPrefix(line, "## "):
+		case isHeading && level == 2:
 			flush()
-			h := strings.TrimSpace(strings.TrimPrefix(line, "## "))
-			parentH2 = h
-			heading.WriteString(h)
-		case strings.HasPrefix(line, "# "):
+			parentH2 = text
+			heading.WriteString(text)
+		case isHeading && level == 1:
 			flush()
 			parentH2 = ""
-			heading.WriteString(strings.TrimPrefix(line, "# "))
+			heading.WriteString(text)
 		default:
+			// Includes #### and deeper, which stay inside the enclosing chunk.
 			content.WriteString(line)
 			content.WriteByte('\n')
 		}

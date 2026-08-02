@@ -128,6 +128,103 @@ func TestSplitNoFrontmatter(t *testing.T) {
 	}
 }
 
+func TestSplitFencedHashCommentIsNotAHeading(t *testing.T) {
+	// Regression: a "#"-prefixed shell comment inside a ```bash fence used to be
+	// parsed as an H1 heading, splitting the command sequence across chunks and
+	// dropping the tail (the `kubectl uncordon` step) out of the tool's chunk.
+	md := "# Drain a Node for Maintenance\n\n" +
+		"Safely evict all pods from a node before maintenance.\n\n" +
+		"```bash\n" +
+		"kubectl drain <node> --ignore-daemonsets --delete-emptydir-data\n" +
+		"# after maintenance:\n" +
+		"kubectl uncordon <node>\n" +
+		"```\n"
+
+	chunks := Split(md)
+	if len(chunks) != 1 {
+		t.Fatalf("expected 1 chunk (fence must not split), got %d: %+v", len(chunks), chunks)
+	}
+	if chunks[0].Heading != "Drain a Node for Maintenance" {
+		t.Errorf("heading = %q", chunks[0].Heading)
+	}
+	for _, want := range []string{"kubectl drain", "# after maintenance:", "kubectl uncordon"} {
+		if !strings.Contains(chunks[0].Content, want) {
+			t.Errorf("chunk content missing %q; got:\n%s", want, chunks[0].Content)
+		}
+	}
+}
+
+func TestSplitTildeFence(t *testing.T) {
+	md := "## Section\n\n~~~\n# not a heading\nbody\n~~~\n\n## Next\nnext body\n"
+	chunks := Split(md)
+	if len(chunks) != 2 {
+		t.Fatalf("expected 2 chunks, got %d: %+v", len(chunks), chunks)
+	}
+	if !strings.Contains(chunks[0].Content, "# not a heading") {
+		t.Errorf("tilde-fenced comment escaped its chunk: %q", chunks[0].Content)
+	}
+}
+
+func TestSplitHeadingAfterFenceCloses(t *testing.T) {
+	// Headings following a closed fence must still split normally.
+	md := "# Title\n\n```\n# fake\n```\n\n## Real Section\nreal body\n"
+	chunks := Split(md)
+	if len(chunks) != 2 {
+		t.Fatalf("expected 2 chunks, got %d: %+v", len(chunks), chunks)
+	}
+	if chunks[1].Heading != "Real Section" {
+		t.Errorf("[1] heading = %q, want %q", chunks[1].Heading, "Real Section")
+	}
+}
+
+func TestHeadingLevel(t *testing.T) {
+	cases := []struct {
+		line  string
+		level int
+		text  string
+		ok    bool
+	}{
+		{"# Title", 1, "Title", true},
+		{"## Section  ", 2, "Section", true},
+		{"###### Deep", 6, "Deep", true},
+		{"####### Too deep", 0, "", false},
+		{"#NoSpace", 0, "", false},
+		{"#", 0, "", false},
+		{"plain text", 0, "", false},
+		{"", 0, "", false},
+	}
+	for _, c := range cases {
+		level, text, ok := HeadingLevel(c.line)
+		if level != c.level || text != c.text || ok != c.ok {
+			t.Errorf("HeadingLevel(%q) = (%d, %q, %v); want (%d, %q, %v)",
+				c.line, level, text, ok, c.level, c.text, c.ok)
+		}
+	}
+}
+
+func TestFenceMask(t *testing.T) {
+	lines := []string{"# Title", "```bash", "# comment", "```", "## After"}
+	mask := FenceMask(lines)
+	want := []bool{false, true, true, true, false}
+	for i := range want {
+		if mask[i] != want[i] {
+			t.Errorf("mask[%d] (%q) = %v, want %v", i, lines[i], mask[i], want[i])
+		}
+	}
+}
+
+func TestFenceMaskUnterminated(t *testing.T) {
+	// An unterminated fence swallows the rest of the document — matching how
+	// markdown renderers treat it — rather than silently reopening heading parsing.
+	lines := []string{"```", "# comment", "## also not a heading"}
+	mask := FenceMask(lines)
+	for i, m := range mask {
+		if !m {
+			t.Errorf("line %d (%q) should be inside the unterminated fence", i, lines[i])
+		}
+	}
+}
+
 func TestSplitLargeChunkIsSplit(t *testing.T) {
 	// Build a chunk exceeding maxChunkChars (2000 chars) with paragraph breaks.
 	para := strings.Repeat("word ", 100) // ~500 chars

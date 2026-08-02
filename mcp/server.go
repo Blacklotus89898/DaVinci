@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/blacklotus88888/knowledge-service/internal/chunker"
 	"github.com/blacklotus88888/knowledge-service/internal/store"
 )
 
@@ -385,11 +386,19 @@ func upsertMarkdownSection(filePath, heading, content string) error {
 
 // updateSection finds "## heading" in md and replaces its body with content.
 // If the heading is absent, appends a new section at the end.
+//
+// Section boundaries are fence-aware: a "#"-prefixed line inside a fenced code
+// block (e.g. a shell comment) is not a heading and must not end the section,
+// otherwise rewriting the section would truncate the file at that line.
 func updateSection(md, heading, content string) string {
 	target := "## " + heading
 	lines := strings.Split(md, "\n")
+	inFence := chunker.FenceMask(lines)
 	start := -1
 	for i, line := range lines {
+		if inFence[i] {
+			continue
+		}
 		if strings.TrimRight(line, " ") == target {
 			start = i
 			break
@@ -402,7 +411,10 @@ func updateSection(md, heading, content string) string {
 	// so ### sub-headings are preserved rather than silently overwritten.
 	end := len(lines)
 	for i := start + 1; i < len(lines); i++ {
-		if isHeadingLine(lines[i]) {
+		if inFence[i] {
+			continue
+		}
+		if chunker.IsHeadingLine(lines[i]) {
 			end = i
 			break
 		}
@@ -596,15 +608,6 @@ func safeFilePath(docsPath, relPath string) (string, error) {
 		return "", fmt.Errorf("path %q escapes the docs directory", relPath)
 	}
 	return abs, nil
-}
-
-// isHeadingLine reports whether line is a Markdown heading at any level (#, ##, ###, …).
-func isHeadingLine(line string) bool {
-	i := 0
-	for i < len(line) && line[i] == '#' {
-		i++
-	}
-	return i > 0 && i < len(line) && line[i] == ' '
 }
 
 // negotiateVersion returns the best version the server supports given the
