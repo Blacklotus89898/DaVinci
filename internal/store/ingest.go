@@ -18,13 +18,49 @@ type pendingDoc struct {
 }
 
 // Ingest walks docsPath for .md files and re-indexes them into s.
-// Documents not in the current walk are left untouched (incremental FTS update).
-// After all docs are committed, IDF and vectors are rebuilt over the full corpus.
+// Documents whose source .md file no longer exists under docsPath are pruned, so
+// the index always reflects the current state of the markdown tree.
+// After all docs are committed, IDF and vectors are rebuilt over the full corpus
+// and the search-result cache is purged.
+//
+// An unreadable docsPath is an error and leaves the index untouched — a typo'd or
+// unmounted path must not be mistaken for "the corpus is now empty". An existing
+// but empty directory, by contrast, legitimately prunes the whole index.
 func Ingest(s *Store, docsPath string) error {
 	docs, err := loadDocs(docsPath)
 	if err != nil {
 		return err
 	}
+
+	if err := writeDocs(s, docs); err != nil {
+		return err
+	}
+
+	// Prune documents whose source .md files no longer exist in docsPath.
+	// This must run even when the walk found nothing, otherwise emptying the docs
+	// tree would leave the entire previous index being served as if it were current.
+	walked := make(map[string]bool, len(docs))
+	for _, d := range docs {
+		walked[d.relPath] = true
+	}
+	if err := pruneStale(s, walked); err != nil {
+		return fmt.Errorf("prune stale documents: %w", err)
+	}
+
+	// Recompute IDF from the full corpus (all docs, not just the batch) and
+	// re-vectorize all chunks so stored vectors match the updated IDF.
+	s.rebuildVocabAndVectors()
+
+	// The corpus just changed, so every cached search result is potentially stale.
+	// Without this an agent that searches (miss), writes the missing doc, then
+	// searches again keeps getting the cached miss for the life of the process.
+	s.invalidateVecs()
+	InvalidateCache(s)
+	return nil
+}
+
+// writeDocs upserts every document and its chunks in a single transaction.
+func writeDocs(s *Store, docs []pendingDoc) error {
 	if len(docs) == 0 {
 		return nil
 	}
@@ -111,34 +147,42 @@ func Ingest(s *Store, docsPath string) error {
 		}
 	}
 
-	if err := tx.Commit(); err != nil {
+	return tx.Commit()
+}
+
+// pruneStale deletes indexed documents whose path was not seen in the current walk.
+// Ingest only upserts what it finds; without this, deleted files persist forever.
+// Failures are propagated rather than swallowed — a half-pruned index silently
+// serving deleted documents is worse than a loud ingest failure.
+func pruneStale(s *Store, walked map[string]bool) error {
+	rows, err := s.DB.Query(`SELECT path FROM documents`)
+	if err != nil {
+		return fmt.Errorf("list indexed documents: %w", err)
+	}
+	var stale []string
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("scan document path: %w", err)
+		}
+		if !walked[p] {
+			stale = append(stale, p)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return err
+	}
+	if err := rows.Close(); err != nil {
 		return err
 	}
 
-	// Prune documents whose source .md files no longer exist in docsPath.
-	// Ingest only upserts what it finds; without this, deleted files persist forever.
-	walked := make(map[string]bool, len(docs))
-	for _, d := range docs {
-		walked[d.relPath] = true
-	}
-	dbRows, err := s.DB.Query(`SELECT path FROM documents`)
-	if err == nil {
-		var stale []string
-		for dbRows.Next() {
-			var p string
-			if dbRows.Scan(&p) == nil && !walked[p] {
-				stale = append(stale, p)
-			}
-		}
-		_ = dbRows.Close()
-		for _, p := range stale {
-			_, _ = s.DeleteDocument(p)
+	for _, p := range stale {
+		if _, err := s.DeleteDocument(p); err != nil {
+			return fmt.Errorf("delete stale document %s: %w", p, err)
 		}
 	}
-
-	// Recompute IDF from the full corpus (all docs, not just the batch) and
-	// re-vectorize all chunks so stored vectors match the updated IDF.
-	s.rebuildVocabAndVectors()
 	return nil
 }
 

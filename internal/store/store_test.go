@@ -196,6 +196,99 @@ func TestReIngestPreservesOtherDocs(t *testing.T) {
 	}
 }
 
+func TestIngestInvalidatesSearchCache(t *testing.T) {
+	s := openTemp(t)
+	dir := seedDocs(t, s)
+
+	// Prime the cache with a miss for a term that does not exist yet.
+	const query = "zookeeper ensemble quorum"
+	before, err := Hybrid(s, query, 5, false)
+	if err != nil {
+		t.Fatalf("Hybrid (priming): %v", err)
+	}
+	if len(before) != 0 {
+		t.Fatalf("expected 0 results before the doc exists, got %d", len(before))
+	}
+
+	// Add a doc containing that term and re-ingest, exactly as write_knowledge does.
+	if err := os.WriteFile(filepath.Join(dir, "zookeeper.md"),
+		[]byte("# Zookeeper\n\n## Ensemble Quorum\nA zookeeper ensemble needs a quorum of nodes to elect a leader.\n"),
+		0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := Ingest(s, dir); err != nil {
+		t.Fatalf("Ingest: %v", err)
+	}
+
+	// Without cache invalidation in Ingest this still returns the cached miss.
+	after, err := Hybrid(s, query, 5, false)
+	if err != nil {
+		t.Fatalf("Hybrid (after write): %v", err)
+	}
+	if len(after) == 0 {
+		t.Fatal("newly ingested doc not found — Ingest did not invalidate the search cache")
+	}
+	found := false
+	for _, r := range after {
+		if r.Path == "zookeeper.md" {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("expected zookeeper.md in results, got: %+v", after)
+	}
+}
+
+func TestIngestEmptyDirPrunesEverything(t *testing.T) {
+	s := openTemp(t)
+	seedDocs(t, s)
+
+	docs, err := s.ListDocuments("")
+	if err != nil {
+		t.Fatalf("ListDocuments: %v", err)
+	}
+	if len(docs) == 0 {
+		t.Fatal("expected seeded documents before pruning")
+	}
+
+	// Point Ingest at an existing but empty directory: every indexed document is
+	// now stale and must be pruned, not silently served as if it were current.
+	if err := Ingest(s, t.TempDir()); err != nil {
+		t.Fatalf("Ingest on empty dir: %v", err)
+	}
+
+	docs, err = s.ListDocuments("")
+	if err != nil {
+		t.Fatalf("ListDocuments after prune: %v", err)
+	}
+	if len(docs) != 0 {
+		t.Errorf("expected an empty store after ingesting an empty dir, got %d docs: %+v", len(docs), docs)
+	}
+
+	results, err := Hybrid(s, "argocd oom", 5, false)
+	if err != nil {
+		t.Fatalf("Hybrid after prune: %v", err)
+	}
+	if len(results) != 0 {
+		t.Errorf("expected no search results after pruning, got %d", len(results))
+	}
+}
+
+func TestIngestMissingDirIsAnErrorAndKeepsIndex(t *testing.T) {
+	s := openTemp(t)
+	seedDocs(t, s)
+
+	// A missing path is a configuration error, not "the corpus is empty" — the
+	// existing index must survive so a typo'd DOCS_PATH cannot wipe the KB.
+	if err := Ingest(s, filepath.Join(t.TempDir(), "does-not-exist")); err == nil {
+		t.Error("expected an error for a missing docs directory")
+	}
+	docs, _ := s.ListDocuments("")
+	if len(docs) == 0 {
+		t.Error("index was wiped by a failed ingest of a missing directory")
+	}
+}
+
 func TestResultLimit(t *testing.T) {
 	s := openTemp(t)
 	seedDocs(t, s)
