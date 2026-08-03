@@ -1,7 +1,9 @@
 package store
 
 import (
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"sync"
@@ -50,7 +52,9 @@ type Store struct {
 
 // currentSchemaVersion is incremented when the schema changes in a way that
 // requires a migration. Open() rejects databases created by a newer binary.
-const currentSchemaVersion = 1
+//
+// v2 added chunks.content_hash so ingest can skip re-embedding unchanged chunks.
+const currentSchemaVersion = 2
 
 const schema = `
 PRAGMA journal_mode=WAL;
@@ -66,12 +70,13 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 
 CREATE TABLE IF NOT EXISTS chunks (
-    id        INTEGER PRIMARY KEY AUTOINCREMENT,
-    doc_id    INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-    chunk_idx INTEGER NOT NULL,
-    heading   TEXT,
-    content   TEXT NOT NULL,
-    vector    BLOB,
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_id       INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    chunk_idx    INTEGER NOT NULL,
+    heading      TEXT,
+    content      TEXT NOT NULL,
+    vector       BLOB,
+    content_hash TEXT,
     UNIQUE(doc_id, chunk_idx)
 );
 
@@ -101,20 +106,24 @@ func Open(path string) (*Store, error) {
 		return nil, fmt.Errorf("apply schema: %w", err)
 	}
 
-	// Check schema version. Stamp fresh databases; reject databases from newer binaries.
+	// Check schema version. Migrate older databases; reject databases from newer binaries.
 	var ver int
 	_ = db.QueryRow(`PRAGMA user_version`).Scan(&ver)
-	switch {
-	case ver == 0:
+	if ver > currentSchemaVersion {
+		_ = db.Close()
+		return nil, fmt.Errorf("database schema version %d is newer than this binary supports (%d) — upgrade knowledge-service", ver, currentSchemaVersion)
+	}
+	if ver < currentSchemaVersion {
+		if err := migrate(db); err != nil {
+			_ = db.Close()
+			return nil, fmt.Errorf("migrate schema from version %d: %w", ver, err)
+		}
 		if _, err := db.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, currentSchemaVersion)); err != nil {
 			_ = db.Close()
 			return nil, fmt.Errorf("set schema version: %w", err)
 		}
-	case ver > currentSchemaVersion:
-		_ = db.Close()
-		return nil, fmt.Errorf("database schema version %d is newer than this binary supports (%d) — upgrade knowledge-service", ver, currentSchemaVersion)
 	}
-	// ver == currentSchemaVersion: already up to date. Future migrations go here.
+	// ver == currentSchemaVersion: already up to date.
 
 	s := &Store{
 		DB:        db,
@@ -123,6 +132,53 @@ func Open(path string) (*Store, error) {
 	}
 	s.reloadIDF()
 	return s, nil
+}
+
+// migrate brings a pre-currentSchemaVersion database up to date. The `schema`
+// DDL above only uses CREATE TABLE IF NOT EXISTS, so columns added to an existing
+// table have to be applied here.
+//
+// Each step is written to be idempotent (checked against the live table shape
+// rather than the recorded version number) so that databases created before
+// user_version was stamped at all are also repaired.
+func migrate(db *sql.DB) error {
+	// v1 -> v2: chunks.content_hash lets Ingest skip re-embedding unchanged chunks.
+	has, err := hasColumn(db, "chunks", "content_hash")
+	if err != nil {
+		return err
+	}
+	if !has {
+		if _, err := db.Exec(`ALTER TABLE chunks ADD COLUMN content_hash TEXT`); err != nil {
+			return fmt.Errorf("add chunks.content_hash: %w", err)
+		}
+	}
+	return nil
+}
+
+// hasColumn reports whether table has a column named col.
+func hasColumn(db *sql.DB, table, col string) (bool, error) {
+	rows, err := db.Query(fmt.Sprintf(`PRAGMA table_info(%s)`, table))
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var (
+			cid        int
+			name       string
+			ctype      sql.NullString
+			notNull    int
+			dfltValue  sql.NullString
+			primaryKey int
+		)
+		if err := rows.Scan(&cid, &name, &ctype, &notNull, &dfltValue, &primaryKey); err != nil {
+			return false, err
+		}
+		if name == col {
+			return true, nil
+		}
+	}
+	return false, rows.Err()
 }
 
 // Close closes the underlying database connection.
@@ -159,6 +215,31 @@ func (s *Store) SetTFIDFDims(n int) {
 
 // SetMaxConns adjusts the DB connection pool size (increase to 4+ for HTTP mode).
 func (s *Store) SetMaxConns(n int) { s.DB.SetMaxOpenConns(n) }
+
+// contentHash is the identity of a chunk's indexable text. Ingest stores it
+// alongside the chunk so a later ingest can tell, without embedding anything,
+// whether a chunk's text actually changed.
+func contentHash(heading, content string) string {
+	h := sha256.New()
+	h.Write([]byte(heading))
+	h.Write([]byte{0})
+	h.Write([]byte(content))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// vectorDims is the dimension the currently configured vectorizer produces.
+// Used to detect vectors left over from a differently-dimensioned provider so
+// they are re-embedded rather than skipped as "unchanged".
+//
+// Note: switching between two providers that happen to share a dimension (e.g.
+// two 768-dim Ollama models) is indistinguishable here. Force a full re-embed in
+// that case by clearing the stored vectors (or deleting the derived .db file).
+func (s *Store) vectorDims() int {
+	if s.provider != nil {
+		return s.provider.Dims()
+	}
+	return s.tfidfDims
+}
 
 // vectorizeChunk produces an embedding for a heading+content pair.
 // With a Provider it calls Embed(heading+"\n"+content).
@@ -490,7 +571,8 @@ func (s *Store) WriteChunk(path, heading, content string) error {
 		err := tx.QueryRow(`SELECT id FROM chunks WHERE doc_id=? AND heading=?`, docID, heading).Scan(&existingID)
 		if err == nil {
 			// Clear the vector so rebuildVocabAndVectors re-embeds this chunk.
-			if _, err := tx.Exec(`UPDATE chunks SET content=?, vector=NULL WHERE id=?`, content, existingID); err != nil {
+			if _, err := tx.Exec(`UPDATE chunks SET content=?, vector=NULL, content_hash=? WHERE id=?`,
+				content, contentHash(heading, content), existingID); err != nil {
 				return err
 			}
 			if _, err := tx.Exec(`DELETE FROM chunks_fts WHERE rowid=?`, existingID); err != nil {
@@ -514,8 +596,8 @@ func (s *Store) WriteChunk(path, heading, content string) error {
 			chunkIdx = int(maxIdx.Int64) + 1
 		}
 		res, err := tx.Exec(
-			`INSERT INTO chunks(doc_id, chunk_idx, heading, content, vector) VALUES(?,?,?,?,NULL)`,
-			docID, chunkIdx, heading, content,
+			`INSERT INTO chunks(doc_id, chunk_idx, heading, content, vector, content_hash) VALUES(?,?,?,?,NULL,?)`,
+			docID, chunkIdx, heading, content, contentHash(heading, content),
 		)
 		if err != nil {
 			return err

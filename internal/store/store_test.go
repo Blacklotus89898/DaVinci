@@ -274,6 +274,162 @@ func TestIngestEmptyDirPrunesEverything(t *testing.T) {
 	}
 }
 
+func TestReIngestSkipsEmbeddingUnchangedChunks(t *testing.T) {
+	s := openTemp(t)
+	p := newFakeProvider(64)
+	s.SetProvider(p)
+
+	dir := t.TempDir()
+	write := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("a.md", "# A\n\n## Alpha\nAlpha body.\n\n## Beta\nBeta body.\n")
+	write("b.md", "# B\n\n## Gamma\nGamma body.\n")
+
+	if err := Ingest(s, dir); err != nil {
+		t.Fatalf("first Ingest: %v", err)
+	}
+	first := p.Calls()
+	if first == 0 {
+		t.Fatal("expected the first ingest to embed chunks")
+	}
+
+	// Second ingest of an unchanged corpus must not embed anything at all.
+	p.Reset()
+	if err := Ingest(s, dir); err != nil {
+		t.Fatalf("second Ingest: %v", err)
+	}
+	if n := p.Calls(); n != 0 {
+		t.Errorf("re-ingest of unchanged corpus made %d embed calls, want 0", n)
+	}
+
+	// Changing one section must re-embed only that section, not the whole corpus.
+	write("a.md", "# A\n\n## Alpha\nAlpha body REVISED.\n\n## Beta\nBeta body.\n")
+	p.Reset()
+	if err := Ingest(s, dir); err != nil {
+		t.Fatalf("third Ingest: %v", err)
+	}
+	if n := p.Calls(); n != 1 {
+		t.Errorf("edit of one section made %d embed calls, want 1", n)
+	}
+
+	// The revised text must actually be searchable, i.e. the skip did not drop it.
+	results, err := Hybrid(s, "revised", 5, false)
+	if err != nil {
+		t.Fatalf("Hybrid: %v", err)
+	}
+	found := false
+	for _, r := range results {
+		if strings.Contains(r.Content, "REVISED") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("revised content not searchable after incremental ingest: %+v", results)
+	}
+}
+
+func TestReIngestRevectorizesOnProviderDimensionChange(t *testing.T) {
+	// Vectors left behind by a differently-dimensioned provider are unusable, so
+	// a matching content hash must not be enough to skip them.
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.md"), []byte("# A\n\n## Alpha\nAlpha body.\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dbPath := filepath.Join(t.TempDir(), "dims.db")
+
+	s1, err := Open(dbPath)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	s1.SetProvider(newFakeProvider(64))
+	if err := Ingest(s1, dir); err != nil {
+		t.Fatalf("Ingest with 64-dim provider: %v", err)
+	}
+	if err := s1.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	s2, err := Open(dbPath)
+	if err != nil {
+		t.Fatalf("reopen: %v", err)
+	}
+	t.Cleanup(func() { _ = s2.Close() })
+	p2 := newFakeProvider(128)
+	s2.SetProvider(p2)
+	if err := Ingest(s2, dir); err != nil {
+		t.Fatalf("Ingest with 128-dim provider: %v", err)
+	}
+	if p2.Calls() == 0 {
+		t.Error("switching to a different-dimension provider did not re-embed anything")
+	}
+}
+
+func TestOpenMigratesLegacySchema(t *testing.T) {
+	// A v1 database has no chunks.content_hash column; Open must add it rather
+	// than failing or silently leaving queries broken.
+	dbPath := filepath.Join(t.TempDir(), "legacy.db")
+	s, err := Open(dbPath)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	if _, err := s.DB.Exec(`ALTER TABLE chunks DROP COLUMN content_hash`); err != nil {
+		t.Fatalf("simulate v1 schema: %v", err)
+	}
+	if _, err := s.DB.Exec(`PRAGMA user_version = 1`); err != nil {
+		t.Fatalf("stamp v1: %v", err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+
+	s2, err := Open(dbPath)
+	if err != nil {
+		t.Fatalf("reopen legacy db: %v", err)
+	}
+	t.Cleanup(func() { _ = s2.Close() })
+
+	has, err := hasColumn(s2.DB, "chunks", "content_hash")
+	if err != nil {
+		t.Fatalf("hasColumn: %v", err)
+	}
+	if !has {
+		t.Error("migration did not add chunks.content_hash")
+	}
+	var ver int
+	if err := s2.DB.QueryRow(`PRAGMA user_version`).Scan(&ver); err != nil {
+		t.Fatalf("read user_version: %v", err)
+	}
+	if ver != currentSchemaVersion {
+		t.Errorf("user_version = %d after migration, want %d", ver, currentSchemaVersion)
+	}
+
+	// And the migrated database still works end to end.
+	if err := s2.WriteChunk("solutions/x.md", "Heading", "body text"); err != nil {
+		t.Fatalf("WriteChunk on migrated db: %v", err)
+	}
+}
+
+func TestOpenRejectsNewerSchema(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "future.db")
+	s, err := Open(dbPath)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	if _, err := s.DB.Exec(`PRAGMA user_version = 999`); err != nil {
+		t.Fatalf("stamp future version: %v", err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if _, err := Open(dbPath); err == nil {
+		t.Error("expected Open to reject a database from a newer binary")
+	}
+}
+
 func TestIngestMissingDirIsAnErrorAndKeepsIndex(t *testing.T) {
 	s := openTemp(t)
 	seedDocs(t, s)

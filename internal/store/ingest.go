@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"fmt"
 	"io/fs"
 	"os"
@@ -87,9 +88,10 @@ func writeDocs(s *Store, docs []pendingDoc) error {
 	defer docStmt.Close()
 
 	chunkStmt, err := tx.Prepare(
-		`INSERT INTO chunks(doc_id, chunk_idx, heading, content, vector) VALUES(?,?,?,?,?)
+		`INSERT INTO chunks(doc_id, chunk_idx, heading, content, vector, content_hash) VALUES(?,?,?,?,?,?)
 		 ON CONFLICT(doc_id, chunk_idx) DO UPDATE SET
-		   heading=excluded.heading, content=excluded.content, vector=excluded.vector`,
+		   heading=excluded.heading, content=excluded.content,
+		   vector=excluded.vector, content_hash=excluded.content_hash`,
 	)
 	if err != nil {
 		return err
@@ -106,21 +108,16 @@ func writeDocs(s *Store, docs []pendingDoc) error {
 			return fmt.Errorf("fetch doc id for %s: %w", doc.relPath, err)
 		}
 
-		// Delete FTS entries for this doc's existing chunks before replacing them.
-		idRows, err := tx.Query(`SELECT id FROM chunks WHERE doc_id=?`, docID)
+		// Snapshot what is already indexed for this doc so unchanged chunks can be
+		// left alone instead of being re-embedded.
+		existing, err := existingChunks(tx, docID)
 		if err != nil {
-			return err
+			return fmt.Errorf("read existing chunks of %s: %w", doc.relPath, err)
 		}
-		var existingIDs []int64
-		for idRows.Next() {
-			var id int64
-			if err := idRows.Scan(&id); err == nil {
-				existingIDs = append(existingIDs, id)
-			}
-		}
-		_ = idRows.Close()
-		for _, id := range existingIDs {
-			if _, err := tx.Exec(`DELETE FROM chunks_fts WHERE rowid=?`, id); err != nil {
+
+		// Delete FTS entries for this doc's existing chunks before replacing them.
+		for _, prev := range existing {
+			if _, err := tx.Exec(`DELETE FROM chunks_fts WHERE rowid=?`, prev.id); err != nil {
 				return err
 			}
 		}
@@ -130,10 +127,22 @@ func writeDocs(s *Store, docs []pendingDoc) error {
 			return err
 		}
 
+		wantVecBytes := 4 * s.vectorDims()
 		for i, ch := range doc.chunks {
+			hash := contentHash(ch.Heading, ch.Content)
+
+			// Skip chunks whose text is byte-identical to what is already indexed
+			// and which already carry a usable vector. Without this, a single
+			// write_knowledge call re-embedded every chunk in the corpus (~248
+			// Ollama HTTP round-trips), blocking the stdio request/response loop
+			// for seconds, only for rebuildVocabAndVectors to discard the result.
+			if prev, ok := existing[i]; ok && prev.hash == hash && prev.vecBytes == wantVecBytes {
+				continue
+			}
+
 			v := s.vectorizeChunk(ch.Heading, ch.Content, idf, idfDefault)
 			blob := embed.ToBytes(v)
-			if _, err := chunkStmt.Exec(docID, i, ch.Heading, ch.Content, blob); err != nil {
+			if _, err := chunkStmt.Exec(docID, i, ch.Heading, ch.Content, blob, hash); err != nil {
 				return fmt.Errorf("insert chunk %d of %s: %w", i, doc.relPath, err)
 			}
 		}
@@ -148,6 +157,35 @@ func writeDocs(s *Store, docs []pendingDoc) error {
 	}
 
 	return tx.Commit()
+}
+
+// indexedChunk is the already-persisted state of one chunk of a document.
+type indexedChunk struct {
+	id       int64
+	hash     string // content_hash, empty when written before the v2 migration
+	vecBytes int    // length of the stored vector blob, 0 when NULL
+}
+
+// existingChunks returns the currently indexed chunks of a document, keyed by chunk_idx.
+func existingChunks(tx *sql.Tx, docID int64) (map[int]indexedChunk, error) {
+	rows, err := tx.Query(
+		`SELECT chunk_idx, id, COALESCE(content_hash, ''), COALESCE(length(vector), 0)
+		 FROM chunks WHERE doc_id=?`, docID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make(map[int]indexedChunk)
+	for rows.Next() {
+		var idx int
+		var c indexedChunk
+		if err := rows.Scan(&idx, &c.id, &c.hash, &c.vecBytes); err != nil {
+			return nil, err
+		}
+		out[idx] = c
+	}
+	return out, rows.Err()
 }
 
 // pruneStale deletes indexed documents whose path was not seen in the current walk.
