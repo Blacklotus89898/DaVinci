@@ -1,5 +1,10 @@
 # DaVinci (knowledge-service)
 
+[![CI](https://github.com/Blacklotus89898/DaVinci/actions/workflows/ci.yml/badge.svg)](https://github.com/Blacklotus89898/DaVinci/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/Blacklotus89898/DaVinci)](https://github.com/Blacklotus89898/DaVinci/releases)
+[![Go 1.24](https://img.shields.io/badge/go-1.24-00ADD8?logo=go)](go.mod)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 A lightweight MCP server that gives AI assistants a persistent, searchable knowledge base backed by **plain markdown files**.
 
 Write runbooks, solutions, and one-liners into it from conversations — they land as `.md` files in `docs/` that you can read, edit, and `git diff`. The SQLite DB is a derived search index rebuilt automatically on every startup.

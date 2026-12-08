@@ -1,6 +1,9 @@
 name: Release
 
+# Dispatched by auto-release.yml with --ref <tag> (a GITHUB_TOKEN tag push starts
+# no workflows); a hand-pushed tag still works.
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'v*'
@@ -79,7 +82,6 @@ jobs:
           files: |
             dist/*
             dist/checksums.txt
-          generate_release_notes: true
 
       - name: Summary
         run: |

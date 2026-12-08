@@ -24,7 +24,7 @@ Kyverno policies in `policies/` (CI-applied, not installed in-cluster — disk c
 - Job-logs API (`.../jobs/{id}/logs`) returns 403 "Must have admin rights" anonymously.
 - **Check-run annotations work anonymously**: `GET /repos/{owner}/{repo}/commits/{sha}/check-runs` → for each failed check run, `GET /repos/{owner}/{repo}/check-runs/{id}/annotations`. The check-runs LIST response has NO `annotations_url` key — build the URL from `cr["id"]`.
 - Annotation lists are capped/deduped (showed 9 file errors when a repo-wide local scan found 17) — treat them as hints, not ground truth.
-- When polling runs by head SHA, **filter on workflow `name == 'Validate PR'`**: Release Please also triggers on push to main and will masquerade as the verdict.
+- When polling runs by head SHA, **filter on workflow `name == 'Validate PR'`**: other workflows also trigger on push to main and can masquerade as the verdict.
 
 ### Green state
 

@@ -27,7 +27,7 @@ Non-negotiables:
 - Search degrades, the index never does: provider failures fall back to TF-IDF without overwriting stored vectors.
 - Settings are self-located (env → `<repo>/knowledge.env` → defaults); never resolve paths from the caller's cwd.
 - Writes stay serialized through `.knowledge.lock`; KB git-sync only commits on the configured branch.
-- Releases via release-please — conventional commits, never hand-tag.
+- Releases are automatic (weekly `auto-release.yml`, version from conventional commits) — never hand-tag.
 
 Adding a feature: branch `feat/<topic>` → tests (with `-race`) → `go vet` + lint → PR using the
 template, conventional title. New MCP tool: define it in `mcp/`, test it in `mcp/server_test.go`,
