@@ -1,5 +1,7 @@
 # Changelog
 
+> Frozen. Newer versions: see [GitHub Releases](https://github.com/Blacklotus89898/DaVinci/releases) (auto-release.yml).
+
 All notable changes to knowledge-service are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
