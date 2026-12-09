@@ -28,3 +28,20 @@ kubectl -n default exec deploy/authentik-worker -- ak shell -c "from authentik.p
 
 ### Windows curl and the lab CA
 - Windows curl (Schannel) fails `CERT_TRUST_REVOCATION_STATUS_UNKNOWN` on `*.lab.home` because the Homelab Root CA has no CRL. Use `--ssl-no-revoke --cacert lab-root-ca.crt`. Public CA cert: `kubectl -n cert-manager get secret lab-root-ca -o jsonpath='{.data.ca\.crt}' | base64 -d`.
+
+## Signing key lost again: console says "not signed in" (2026-12-09)
+
+### Symptom
+Every `/console/api/*` call returns 401 "not signed in (no valid authentik session)". Warden logs `authjwt: jwks: no usable signing keys`, then, after the key is fixed, `algorithm "HS256" not accepted`.
+
+### Cause
+The `warden-console` proxy provider's `signing_key` was `None` again while the keypair `warden-console-signing` still existed. Saving the provider in the authentik UI is the likely trigger (the UI has no signing-key field, see the section above).
+
+### Fix
+1. Check (read-only): `kubectl -n default exec deploy/authentik-worker -- ak shell -c "from authentik.providers.proxy.models import ProxyProvider as P; print(P.objects.get(name='warden-console').signing_key)"`
+2. Set it with the one-liner in "Proxy provider has no signing-key field → empty JWKS".
+3. Check that `/application/o/warden-console/jwks/` lists one RS256 key.
+4. **Sign out and in again:** `https://warden.lab.home/outpost.goauthentik.io/sign_out`. The existing outpost session keeps its HS256 token until it ends. No authentik restart was needed.
+
+### Prevent
+After any edit of the `warden-console` provider in the UI, run step 1.
