@@ -1,4 +1,4 @@
-FROM golang:1.24-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -14,7 +14,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
     -ldflags="-s -w -X main.version=${VERSION}" \
     -o /knowledge ./cmd/knowledge
 
-FROM alpine:3.20
+FROM alpine:3.25
 
 # CA certs for Ollama TLS (if EMBED_URL points to an HTTPS endpoint).
 RUN apk --no-cache add ca-certificates
