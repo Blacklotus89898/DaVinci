@@ -66,6 +66,6 @@ claude mcp add knowledge "C:\path\to\DaVinci\bin\knowledge-service.exe" --scope 
 Settings live in `knowledge.env`, not in the registration, so re-registering can't drop
 them. To change one, edit the file and restart the session.
 
-Restart Claude Code. The `search_knowledge`, `list_knowledge`, `write_knowledge`, `delete_knowledge`, and `get_tool` tools are available in every session.
+Restart Claude Code. The `search_knowledge`, `read_knowledge`, `list_knowledge`, `write_knowledge`, `delete_knowledge`, and `get_tool` tools are available in every session.
 
 > **Note**: If Ollama is not running when the server starts, it logs a warning and falls back to TF-IDF automatically — no crash.

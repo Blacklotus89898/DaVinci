@@ -10,42 +10,46 @@ GitOps is app-of-apps ArgoCD from `github.com/Blacklotus89898/Homelab`
 (`bootstrap/root-app.yaml` is the entry point). Default StorageClass is
 `local-path`; PVCs are RWO, so SQLite-backed services use `strategy: Recreate`.
 
-Homelab repo docs (2026-10-21): `docs/overview.md` (goals/constraints),
+Homelab repo docs: `docs/overview.md` (goals/constraints),
 `docs/bootstrap.md` (ordered rebuild-from-git procedure + out-of-git ledger),
-`docs/adr/0001`–`0008` (codified decisions: VM single-binary, Kyverno-in-CI,
+`docs/adr/0001`–`0013` (codified decisions: VM single-binary, Kyverno-in-CI,
 git-as-DR, push-heartbeat dead-man, canary-gate=SLO, staging digest-knob,
-Backstage-portal+Petal-orchestrator, NodePort-until-gateway). Rebuild-parity
+Backstage-portal+Petal-orchestrator, NodePort-until-gateway, Istio front door,
+Jenkins/ARC retired, Warden, isolated security lab, Glance + mtl). Rebuild-parity
 runbook still lives here: `runbooks/cluster-rebuild-from-git.md`.
 
 Monitoring since 2026-09-29: VictoriaMetrics single-binary + vmagent + Grafana
 (ns `monitoring`, fullname `vmstack`) — see solutions/victoria-metrics-stack.md.
 
-### NodePort allocations (verified against the cluster 2026-10-21)
+### Front door and NodePort allocations (verified against the cluster 2026-12-15)
 
-Everything is still exposed by raw NodePort — `platform/gateways/` is empty and
-Istio (installed, Synced/Healthy) is not used for routing yet. Check this list
-before assigning a new port; the Jenkinsfile conflict check only greps literal
-`nodePort:` keys and misses Helm-style `nodePortHttp`/`nodePortHttps`.
+The front door is the Istio gateway: `https://<name>.lab.home` on 80/443, routes
+in Homelab `platform/gateways/routes.yaml` (ADR 0009). New web services get a
+route, not a NodePort. Grove, mtl, Paste, RomM (`games.lab.home`), Sprout and
+Warden have no NodePort at all. The older NodePorts below still work. Check this
+list before assigning a new one.
 
 | Port | Service | Notes |
 |---|---|---|
+| 30000 (UDP) | luanti | game server, `luanti.lab.home:30000`; UDP can't use the HTTP gateway |
 | 30001 | juice-shop | default ns, **not in git** — orphan pending user decision |
 | 30030 | audiobookshelf | |
 | 30050 | kavita | |
 | 30070 | paperless | scaled to zero by decision (see paperless-disabled.md) |
 | 30080 | authentik | adopted into GitOps 2026-10-01 (services/authentik/) |
 | 30090 | linkding | |
-| 30131 / 30233 / 30328 | istio-gateway | installed, unused for routing |
+| 30131 / 30233 / 30328 | istio-gateway | the front door's LoadBalancer ports (clients use 80/443) |
 | 30300 | grafana | VictoriaMetrics stack (VM stack chart) |
 | 30310 | ntfy | topic `homelab-alerts`: vmalertmanager + ArgoCD notifications + uptime-kuma |
 | 30320 | uptime-kuma | external prober (solutions/uptime-kuma.md) |
 | 30330 / 31189 / 31744 | opencost | 30330 UI; 31189/31744 auto-assigned (API/MCP) |
 | 30443 | argocd (https) | |
 | 30500 / 32365 | openobserve | logs (OTel), 30500 UI; 3-day retention since 2026-10-15 |
-| 30808 | jenkins | |
 | 30900 | backstage | |
 | 30990 | petal | |
-| 31991 | argocd (http) | the usual UI entry |
+| 30995 | tulip | |
+| 31991 | argocd (http) | also https://argocd.lab.home |
+| 32524 | portainer-agent | |
 
 ### k3s 1.34 port-forward bug
 
@@ -57,7 +61,7 @@ via NodePort-adjacent port-forward with explicit svc port works for VM.)
 
 ### Exposure caution
 
-Petal on 30990 serves an API whose mutating routes (`POST /api/runs`, all
-`/api/schedules` routes) have no authentication, and it fronts a privileged
-DinD pod. Treat NodePort reachability as equivalent to node-level access until
-either an auth check or ClusterIP + gateway routing is in place.
+Petal (30990, https://petal.lab.home) fronts a privileged DinD pod. Its mutating
+routes (start or cancel a run, create, delete or toggle a schedule) need the
+`PETAL_API_TOKEN` bearer token; reads are open on the LAN. Treat that token as
+equivalent to node-level access.
