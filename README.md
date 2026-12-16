@@ -14,7 +14,7 @@ Write runbooks, solutions, and one-liners into it from conversations — they la
 - **Markdown-first**: every `write_knowledge` call writes a `.md` file to `docs/` and re-indexes it. Edit files by hand; they're picked up on the next restart
 - **Startup sync**: on launch the server scans `docs/` and rebuilds the DB — the index is always consistent with what's on disk
 - **Hybrid search**: BM25 FTS5 (keyword) + Ollama semantic vectors merged via Reciprocal Rank Fusion
-- **5 MCP tools** over stdio (Claude Code, OpenCode) or HTTP (curl, any OpenAI-compatible client)
+- **6 MCP tools** over stdio (Claude Code, OpenCode) or HTTP (curl, any OpenAI-compatible client)
 - **Self-improving**: after every session the agent writes what it learned back into `docs/`, so future sessions search it before answering
 
 ## New device (recommended)
@@ -217,6 +217,8 @@ Set them in `<repo>/knowledge.env` (preferred) or the environment; the environme
 | `DB_PATH` | `<install>/knowledge.db` | Path to the SQLite search index |
 | `DOCS_PATH` | `<install>/docs` | Markdown source-of-truth directory. `<install>` is the executable's directory, or its parent when that is `bin/` — resolved from the executable's path, never the caller's cwd (a cwd-relative default would follow whatever directory each session starts in). Required only if that `docs/` doesn't exist. |
 | `KB_MOUNTS` | _(unset)_ | Read-only extra corpora, `name=dir;name2=dir2` — served under `name/` (see Team corpora) |
+| `KB_GIT_SYNC` | _(unset = off)_ | `1` commits and pushes each file that `write_knowledge` / `delete_knowledge` touches |
+| `KB_GIT_BRANCH` | `main` | Branch `KB_GIT_SYNC` works on |
 | `LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
 | `EMBED_PROVIDER` | _(unset = TF-IDF)_ | Set to `ollama` for semantic embeddings. If Ollama is unreachable at startup the server falls back to TF-IDF **without overwriting** stored provider vectors — search degrades, the index never does. |
 | `EMBED_URL` | `http://localhost:11434` | Ollama base URL |
@@ -277,7 +279,7 @@ The binary is ~14 MB, statically linked, no CGo required.
 go test -race ./...
 ```
 
-64 tests across chunker, embed, store, cache, and mcp packages.
+The tests cover the chunker, config, embed, gitsync, lock, store, cache and mcp packages.
 
 ## Known Limitations
 

@@ -14,7 +14,7 @@ graph TD
     subgraph Server["knowledge-service binary"]
         STDIO[stdio transport<br/>JSON-RPC 2.0]
         HTTP[HTTP transport<br/>POST /mcp · GET /schema.json]
-        TOOLS[Tool handlers<br/>search · list · write · delete · get_tool]
+        TOOLS[Tool handlers<br/>search · read · list · write · delete · get_tool]
         SEARCH[Hybrid search<br/>FTS5 BM25 + TF-IDF → RRF]
         LRU[LRU cache<br/>256 slots · sub-µs hit]
     end
