@@ -13,4 +13,4 @@ SSH to `root@glance.home` uses `~/.ssh/id_rsa` with a passphrase (agents can't u
 - In PowerShell, `bash` is WSL (`C:\WINDOWS\system32\bash.exe`): different HOME, no token file, script fails. Use Git Bash explicitly.
 - `tar: Cannot change ownership to uid 197609 ... Invalid argument` on the LXC: tar as root keeps Windows uids that the unprivileged CT can't map. Fix: `tar --owner=0 --group=0 -cf -` locally and `tar --no-same-owner -xf -` remotely.
 - Page slugs come from names: `Montréal` → `/montr%c3%a9al`. Check widgets via `curl http://glance.home:8080/api/pages/<slug>/content/`.
-- The Blacklotus monitor showing "Server Error" is the site itself (Cloudflare 521), not Glance.
+- The Blacklotus monitor watches https://blacklotus89898.ca, live since 2026-12-17. Before that, it showed "Server Error" because nothing was published there.

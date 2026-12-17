@@ -4,6 +4,10 @@
 An isolated lab on Proxmox node `my`: bridge `vmbr4` (no port, no host IP) behind an OPNsense VM,
 with Kali and vulnerable targets inside. Lab traffic cannot reach the home LAN, Proxmox or the cluster.
 
+## Status (2026-12-17)
+Not built yet. Kali (VM 106) is shut down with start at boot off. Keep it off until step 3, because it still has
+a direct connection to the home LAN. For Hack The Box alone, steps 1 to 6 are enough; add targets later.
+
 ## Before you start
 - **Free RAM first (manual, in the Proxmox UI).** The host has about 62 GiB with ~64 GiB assigned and
   swap nearly full. VM 101 (`ubuntu22`, dev VM) was using ~1.1 GiB of 24 GiB on 2026-12-06: set its
