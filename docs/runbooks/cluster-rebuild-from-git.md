@@ -46,13 +46,13 @@ Quarterly check: the backup file exists, is dated within the last quarter, and t
 - **App parity: PASS** — 32 git dirs = 31 live apps + kube-bench (converging at audit time); root is the only bootstrap-owned extra. No app in git missing live, none live missing git.
 - **Drift: PASS** — all Synced/Healthy except the two accepted exceptions (arc-controller Suspended user-kept; audiobookshelf Suspended) and authentik Progressing (postgres parked at replicas 0 by design, WAL recovery pending).
 - **Floating objects: 5 deployments, NONE in git** (all pre-dating GitOps adoption):
-  - `default/juice-shop` (2026-03-28, NodePort 30001 — externally reachable, actively serving)
+  - `default/juice-shop` (2026-03-28, NodePort 30001 — externally reachable, actively serving) — **deleted 2026-12-17**
   - `default/guestbook-ui` (2026-05-11, ArgoCD demo, ClusterIP)
   - `default/simple-rust-api` (2026-05-19, no Service — unreachable)
   - `default/uptime-kuma` (2026-03-26, the OLD deployment; the real STS lives in monitoring — image predates 2.1.2 pin)
-  - `portainer/portainer-agent` (2026-03-28 — Portainer-era leftover, still running; **newly surfaced by this drill**, previously undocumented)
+  - `portainer/portainer-agent` (2026-03-28 — Portainer-era leftover, still running; **newly surfaced by this drill**, previously undocumented) — **deleted 2026-12-17**
   - Plus `paperless/*` (3 deployments, scaled to 0) — documented/accepted (solutions/paperless-disabled.md), not counted.
-  - **Dispositions pending user intent**: adopt into git or delete. None will survive a rebuild.
+  - **Checked 2026-12-17**: the old `default/uptime-kuma` is gone too. `guestbook-ui` and `simple-rust-api` still run and are still not in git; they won't survive a rebuild.
 - **Master-key check: NOT DONE — cannot be done by Claude.** The backup file is a USER-held artifact (never in this repo). If no backup exists, a rebuild loses every sealed credential — this is the single highest-impact gap in the current DR posture.
 
 ### Rebuild matrix gotchas learned from real incidents

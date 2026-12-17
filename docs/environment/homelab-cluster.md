@@ -32,7 +32,6 @@ list before assigning a new one.
 | Port | Service | Notes |
 |---|---|---|
 | 30000 (UDP) | luanti | game server, `luanti.lab.home:30000`; UDP can't use the HTTP gateway |
-| 30001 | juice-shop | default ns, **not in git** — orphan pending user decision |
 | 30030 | audiobookshelf | |
 | 30050 | kavita | |
 | 30070 | paperless | scaled to zero by decision (see paperless-disabled.md) |
@@ -40,7 +39,7 @@ list before assigning a new one.
 | 30090 | linkding | |
 | 30131 / 30233 / 30328 | istio-gateway | the front door's LoadBalancer ports (clients use 80/443) |
 | 30300 | grafana | VictoriaMetrics stack (VM stack chart) |
-| 30310 | ntfy | topic `homelab-alerts`: vmalertmanager + ArgoCD notifications + uptime-kuma |
+| 30310 | ntfy | topic `homelab-alerts`: vmalertmanager + ArgoCD notifications + uptime-kuma; topic `security`: opencanary + lan-watch. Reading needs a login since 2026-12-17 |
 | 30320 | uptime-kuma | external prober (solutions/uptime-kuma.md) |
 | 30330 / 31189 / 31744 | opencost | 30330 UI; 31189/31744 auto-assigned (API/MCP) |
 | 30443 | argocd (https) | |
@@ -49,11 +48,15 @@ list before assigning a new one.
 | 30990 | petal | |
 | 30995 | tulip | |
 | 31991 | argocd (http) | also https://argocd.lab.home |
-| 32524 | portainer-agent | |
+
+Host ports on the worker (2026-12-17): 21, 23, 2222, 3306, 3389, 5900, 6379 and 8080 belong to the
+decoy `opencanary`. Connecting to one sends an alert, so don't probe or reuse them.
+
+juice-shop (30001) and the Portainer agent (32524) were deleted on 2026-12-17; Portainer itself is gone too.
 
 ### k3s 1.34 port-forward bug
 
-`kubectl port-forward` is broken on this k3s version. Use the NodePort directly
+`kubectl port-forward` was broken on this k3s version. It worked for ntfy and vmalertmanager on 2026-12-17. Use the NodePort directly
 instead — this is why the ArgoCD UI is documented as
 `http://192.168.0.108:31991` rather than a port-forward. (Port-forwarding the
 VictoriaMetrics query API `svc/vmsingle-vmstack` also 404s `/proxy/stats`; query

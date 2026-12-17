@@ -22,4 +22,4 @@
 
 ### Known gaps (flagged, not fixed here)
 - **authentik runs unmanaged**: pod `ghcr.io/goauthentik/server:latest` in ns `default`, no ArgoCD app — only referenced by `catalog/components/authentik.yaml`. Adopting it into git is a separate roadmap decision.
-- Juice-shop also floats `:latest` (demo app in default ns — low priority).
+- Juice-shop also floats `:latest` (demo app in default ns — low priority). Deleted 2026-12-17.

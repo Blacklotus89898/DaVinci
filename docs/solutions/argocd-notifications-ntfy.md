@@ -40,7 +40,7 @@ Interpolate ONLY enum-safe values (app name, phase, sync status, revision). Neve
 1. App pointing at a path whose manifest targets a namespace that is deliberately never created (`CreateNamespace=false`) → every sync fails `NamespaceNotFound`.
 2. Bump a label in the failing manifest **per retry** — fresh revision ⇒ fresh `oncePer` value ⇒ the dedup marker from a previously-failed send doesn't block the retry (after a failed send the controller still writes the `notified.notifications.argoproj.io` marker keyed `<rev>:<trigger>:<cond-hash>:<recipient>` — a new revision or a changed recipient produces a new key).
 3. Expect the op to sit `Running` through ArgoCD's auto-sync retry ladder ("Retrying attempt #N at …", ~exponential) before it terminates `Failed` and the trigger fires. Don't panic at the wait.
-4. Verify three ways: controller log `Sending notification … to '{ntfy }'` with no following error; the `notified` annotation carries the new rev key; ntfy cache `GET /homelab-alerts/json?poll=1&since=30m` shows the message.
+4. Verify three ways: controller log `Sending notification … to '{ntfy }'` with no following error; the `notified` annotation carries the new rev key; ntfy cache `GET /homelab-alerts/json?poll=1&since=30m` (needs the ntfy login since 2026-12-17) shows the message.
 5. Delete the app dir from git (root app prunes it) when done.
 
 ### Reading the controller log correctly
