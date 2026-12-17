@@ -32,6 +32,8 @@ list before assigning a new one.
 | Port | Service | Notes |
 |---|---|---|
 | 30000 (UDP) | luanti | game server, `luanti.lab.home:30000`; UDP can't use the HTTP gateway |
+| 30010 | burrow | for friends on WireGuard; also https://burrow.lab.home |
+| 30020 | chat | Matrix, https://chat.blacklotus89898.ca:30020 only, real certificate; home network and WireGuard. A firewall rule can open this port alone |
 | 30030 | audiobookshelf | |
 | 30050 | kavita | |
 | 30070 | paperless | scaled to zero by decision (see paperless-disabled.md) |
@@ -53,6 +55,17 @@ Host ports on the worker (2026-12-17): 21, 23, 2222, 3306, 3389, 5900, 6379 and 
 decoy `opencanary`. Connecting to one sends an alert, so don't probe or reuse them.
 
 juice-shop (30001) and the Portainer agent (32524) were deleted on 2026-12-17; Portainer itself is gone too.
+
+### Public websites (not in the cluster)
+
+https://blacklotus89898.ca (startup) and https://portfolio.blacklotus89898.ca are static pages on Cloudflare
+(repo `lotus-sites`, Workers `lotus-home` and `lotus-portfolio`, free plan). Publish by hand with Wrangler,
+see that repo's README. Homelab checks both every 30 seconds (VMProbe `public-sites`). Cloudflare emails the
+account owner about traffic floods and abuse reports. If the home internet is down, both checks fail although
+the sites are fine.
+
+If a new name under the domain says "not found" at home only, Pi-hole may still remember the old answer:
+it goes away by itself within about 30 minutes.
 
 ### k3s 1.34 port-forward bug
 
