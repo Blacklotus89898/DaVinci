@@ -6,8 +6,8 @@
 
 Alert pipeline: **vmalert (evaluates VMRule CRs) → vmalertmanager (routes) → ntfy → phone push.**
 
-- **ntfy**: `binwiederhier/ntfy:v2.28.0` (official image, pinned), plain-manifest app `ntfy` (infrastructure/ntfy + apps/ntfy) in `monitoring` ns, NodePort **30310** → http://192.168.0.108:30310. No PVC (emptyDir cache, 12h) — disk constraint. No auth configured: topics open on LAN (accept for 192.168.0.0/24).
-- **Phone**: ntfy app → server http://192.168.0.108:30310 → topic `homelab-alerts`.
+- **ntfy**: `binwiederhier/ntfy:v2.28.0` (official image, pinned), plain-manifest app `ntfy` (infrastructure/ntfy + apps/ntfy) in `monitoring` ns, NodePort **30310** → http://192.168.0.108:30310. No PVC (emptyDir cache, 12h) — disk constraint. Reading needs a login since 2026-12-17 (Homelab #166); sending stays open for the listed topics only, so add a new topic to `auth-access` first.
+- **Phone**: ntfy app → server http://192.168.0.108:30310 → user `phone` + password (since 2026-12-17) → topics `homelab-alerts` and `security`.
 - **Routing** (apps/victoria-metrics/values.yaml `alertmanager.config`): default receiver ntfy (webhook POST, raw JSON body as message — v1, formatting bridge deferred to Phase 2), `max_alerts: 3`, `send_resolved: true`, group_wait 30s / group_interval 5m / repeat 4h.
 - **Blackholed** (no integrations): Watchdog, severity=none (InfoInhibitor), severity=info (CPUThrottlingHigh), KubeMemoryOvercommit (structural on this cluster), namespace=arc-systems (arc-controller deliberately Suspended → chronic replica mismatch).
 - **k3s false-positive class**: `kubeScheduler.enabled: false` + `kubeControllerManager.enabled: false` — k3s embeds both; standalone-pod scrapes can never see targets and KubeSchedulerDown/KubeControllerManagerDown fire forever.
@@ -21,7 +21,7 @@ curl -X POST http://localhost:19093/api/v2/alerts -H 'Content-Type: application/
   -d '[{"labels":{"alertname":"ClaudeWiringTest","severity":"warning","namespace":"monitoring"},"annotations":{"summary":"e2e test"},"startsAt":"2026-09-29T04:24:09Z"}]'
 # 2. after group_wait (30s), read the topic
 kubectl -n monitoring port-forward svc/ntfy 18080:80 &
-curl 'http://localhost:18080/homelab-alerts/json?poll=1&since=10m'
+curl -u phone 'http://localhost:18080/homelab-alerts/json?poll=1&since=10m'   # asks for the password
 ```
 Verified 2026-09-29: ClaudeWiringTest arrived on homelab-alerts with title "Homelab alert".
 
