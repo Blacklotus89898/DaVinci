@@ -70,8 +70,8 @@ it goes away by itself within about 30 minutes.
 ### k3s 1.34 port-forward bug
 
 `kubectl port-forward` was broken on this k3s version. It worked for ntfy and vmalertmanager on 2026-12-17. Use the NodePort directly
-instead — this is why the ArgoCD UI is documented as
-`http://192.168.0.108:31991` rather than a port-forward. (Port-forwarding the
+instead — this is why the ArgoCD CLI logs in at the NodePort
+`192.168.0.108:31991` rather than a port-forward (the UI is at `https://argocd.lab.home`). (Port-forwarding the
 VictoriaMetrics query API `svc/vmsingle-vmstack` also 404s `/proxy/stats`; query
 via NodePort-adjacent port-forward with explicit svc port works for VM.)
 

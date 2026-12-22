@@ -39,11 +39,11 @@ Uptime-Kuma 2.1.2 (pinned; 2.x is the maintained line, 1.x EOL Oct 2025) as a pl
 - `infrastructure/uptime-kuma/`: StatefulSet (1 replica, 50m/128Mi → 500m/512Mi per monitoring-ns LimitRange, probes on `/` :3001) + NodePort Service.
 - `apps/uptime-kuma/application.yaml`: directory app, ns `monitoring`, sync-wave -1.
 - Storage: `volumeClaimTemplates` data → 1Gi local-path PVC `data-uptime-kuma-0` (SQLite + history; expected real use ~100Mi).
-- UI: **http://192.168.0.108:30320** (NodePort 30320 → 3001). Verified HTTP 200 from LAN.
+- UI: **https://uptime.lab.home** (gateway). NodePort http://192.168.0.108:30320 → 3001 still works.
 - Fresh image pull happened at deploy (roadmap's "image already on worker" assumption was stale 1.x); old 1.x image remains prunable via the node image-prune tool.
 
 ### First-run setup is UI work (no manifest changes)
-1. Browse http://192.168.0.108:30320 → create admin account (local to kuma's SQLite, not tied to ArgoCD/authentik).
+1. Browse https://uptime.lab.home → create admin account (local to kuma's SQLite, not tied to ArgoCD/authentik).
 2. Add Status Pages later if wanted.
 
 ### Suggested monitor list (NodePort inventory, all on 192.168.0.108)

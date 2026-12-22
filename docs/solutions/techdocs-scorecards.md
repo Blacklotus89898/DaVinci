@@ -20,7 +20,7 @@ Chose plain string annotations over the Backstage scorecards plugin: annotations
 
 | Service | pinned | SLO | notes |
 |---|---|---|---|
-| argocd | chart 10.2.1 | yes | UI http://192.168.0.108:31991, https 30443 |
+| argocd | chart 10.2.1 | yes | UI https://argocd.lab.home (NodePorts 31991, 30443) |
 | audiobookshelf | true (digest-only) | no | app Suspended by design; :30030 |
 | authentik | true (2025.2.4 digests) | no | postgres parked, WAL reset pending; ns `default`; :30080 |
 | backstage | true (CI sha tag ddf415be) | yes | :30900; restart via `rollout/backstage` (chart Deployment is a 0-replica shell) |
