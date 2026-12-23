@@ -1,0 +1,206 @@
+flowchart LR
+  subgraph g0["cmd/knowledge/main.go"]
+    n0["main<br/><small>cmd/knowledge/main.go:14</small>"]
+    n1["applyEmbedConfig<br/><small>cmd/knowledge/main.go:48</small>"]
+    n2["doGaps<br/><small>cmd/knowledge/main.go:88</small>"]
+    n3["doIngest<br/><small>cmd/knowledge/main.go:67</small>"]
+    n4["doSearch<br/><small>cmd/knowledge/main.go:103</small>"]
+    n5["fatalf<br/><small>cmd/knowledge/main.go:148</small>"]
+    n6["getenv<br/><small>cmd/knowledge/main.go:141</small>"]
+    n7["usage<br/><small>cmd/knowledge/main.go:133</small>"]
+  end
+  subgraph g1["internal/config/config.go"]
+    n8["ApplyForExecutable<br/><small>internal/config/config.go:82</small>"]
+    n15["Mounts<br/><small>internal/config/config.go:137</small>"]
+    n18["Apply<br/><small>internal/config/config.go:45</small>"]
+    n19["Root<br/><small>internal/config/config.go:31</small>"]
+    n26["isDir<br/><small>internal/config/config.go:125</small>"]
+    n27["validMountName<br/><small>internal/config/config.go:168</small>"]
+    n41["readEnvFile<br/><small>internal/config/config.go:97</small>"]
+  end
+  subgraph g2["internal/store/store.go"]
+    n9["Open<br/><small>internal/store/store.go:210</small>"]
+    n12["Store.SetProvider<br/><small>internal/store/store.go:262</small>"]
+    n13["Store.SetTFIDFDims<br/><small>internal/store/store.go:292</small>"]
+    n20["Store.generation<br/><small>internal/store/store.go:84</small>"]
+    n21["Store.reloadIDF<br/><small>internal/store/store.go:332</small>"]
+    n22["migrateToV2<br/><small>internal/store/store.go:173</small>"]
+    n23["migrateToV3<br/><small>internal/store/store.go:187</small>"]
+    n25["Store.setMeta<br/><small>internal/store/store.go:201</small>"]
+    n32["Store.DeleteDocument<br/><small>internal/store/store.go:572</small>"]
+    n33["Store.bumpGeneration<br/><small>internal/store/store.go:72</small>"]
+    n34["Store.rebuildVocabAndVectors<br/><small>internal/store/store.go:362</small>"]
+    n40["Store.syncGeneration<br/><small>internal/store/store.go:92</small>"]
+    n42["isDupColumnErr<br/><small>internal/store/store.go:166</small>"]
+    n46["Store.invalidateVecs<br/><small>internal/store/store.go:528</small>"]
+    n50["Store.vectorizeChunk<br/><small>internal/store/store.go:304</small>"]
+    n59["Store.LoadVecs<br/><small>internal/store/store.go:488</small>"]
+  end
+  subgraph g3["internal/embed/ollama.go"]
+    n10["NewOllamaProvider<br/><small>internal/embed/ollama.go:28</small>"]
+    n11["OllamaProvider.Dims<br/><small>internal/embed/ollama.go:44</small>"]
+    n24["OllamaProvider.embedWith<br/><small>internal/embed/ollama.go:51</small>"]
+    n58["OllamaProvider.Embed<br/><small>internal/embed/ollama.go:47</small>"]
+  end
+  subgraph g4["internal/store/freshness.go"]
+    n14["Store.Gaps<br/><small>internal/store/freshness.go:67</small>"]
+    n64["pinDate<br/><small>internal/store/freshness.go:88</small>"]
+    n72["readVerifiedAt<br/><small>internal/store/freshness.go:100</small>"]
+  end
+  subgraph g5["internal/store/ingest.go"]
+    n16["Ingest<br/><small>internal/store/ingest.go:35</small>"]
+    n30["ingestDoc<br/><small>internal/store/ingest.go:129</small>"]
+    n31["loadDocs<br/><small>internal/store/ingest.go:238</small>"]
+    n45["buildDoc<br/><small>internal/store/ingest.go:202</small>"]
+  end
+  subgraph g6["internal/store/search.go"]
+    n17["Search<br/><small>internal/store/search.go:28</small>"]
+    n37["ftsSearch<br/><small>internal/store/search.go:65</small>"]
+    n38["rrfMerge<br/><small>internal/store/search.go:214</small>"]
+    n39["vectorSearch<br/><small>internal/store/search.go:148</small>"]
+    n52["buildFTSQuery<br/><small>internal/store/search.go:260</small>"]
+    n53["runFTSQuery<br/><small>internal/store/search.go:115</small>"]
+    n54["termCoverage<br/><small>internal/store/search.go:98</small>"]
+  end
+  subgraph g7["internal/cache/cache.go"]
+    n28["LRU.Purge<br/><small>internal/cache/cache.go:60</small>"]
+    n35["LRU.Get<br/><small>internal/cache/cache.go:29</small>"]
+    n36["LRU.Set<br/><small>internal/cache/cache.go:41</small>"]
+  end
+  subgraph g8["internal/gitsync/gitsync.go"]
+    n29["Syncer.Commit<br/><small>internal/gitsync/gitsync.go:61</small>"]
+    n44["Syncer.git<br/><small>internal/gitsync/gitsync.go:101</small>"]
+  end
+  subgraph g9["internal/embed/embed.go"]
+    n43["Normalize<br/><small>internal/embed/embed.go:151</small>"]
+    n47["SmoothedIDF<br/><small>internal/embed/embed.go:109</small>"]
+    n48["ToBytes<br/><small>internal/embed/embed.go:167</small>"]
+    n49["Tokenize<br/><small>internal/embed/embed.go:72</small>"]
+    n51["TokenizeRaw<br/><small>internal/embed/embed.go:56</small>"]
+    n55["CosineSim<br/><small>internal/embed/embed.go:139</small>"]
+    n56["TermFreq<br/><small>internal/embed/embed.go:92</small>"]
+    n57["Vectorize<br/><small>internal/embed/embed.go:115</small>"]
+    n65["hashTerm<br/><small>internal/embed/embed.go:193</small>"]
+    n66["FromBytes<br/><small>internal/embed/embed.go:181</small>"]
+  end
+  subgraph g10["mcp/server.go"]
+    n60["Server.Run<br/><small>mcp/server.go:126</small>"]
+    n67["Server.handle<br/><small>mcp/server.go:207</small>"]
+  end
+  subgraph g11["internal/chunker/chunker.go"]
+    n61["FreshnessOf<br/><small>internal/chunker/chunker.go:136</small>"]
+    n62["Split<br/><small>internal/chunker/chunker.go:31</small>"]
+    n63["Tags<br/><small>internal/chunker/chunker.go:172</small>"]
+    n68["frontmatterBlock<br/><small>internal/chunker/chunker.go:105</small>"]
+    n69["isFence<br/><small>internal/chunker/chunker.go:193</small>"]
+    n70["splitLarge<br/><small>internal/chunker/chunker.go:200</small>"]
+    n71["stripFrontmatter<br/><small>internal/chunker/chunker.go:97</small>"]
+  end
+  n0 --> n1
+  n0 --> n2
+  n0 --> n3
+  n0 --> n4
+  n0 --> n5
+  n0 --> n6
+  n0 --> n7
+  n0 --> n8
+  n0 --> n9
+  n1 --> n6
+  n1 --> n10
+  n1 -.->|?| n11
+  n1 -.->|?| n12
+  n1 -.->|?| n13
+  n2 --> n5
+  n2 -.->|?| n14
+  n3 --> n5
+  n3 --> n6
+  n3 --> n15
+  n3 --> n16
+  n4 --> n5
+  n4 --> n17
+  n8 --> n18
+  n8 --> n19
+  n9 -.->|?| n20
+  n9 -.->|?| n21
+  n9 --> n22
+  n9 --> n23
+  n10 -.->|?| n24
+  n12 -.->|?| n11
+  n12 --> n25
+  n15 --> n26
+  n15 --> n27
+  n16 -.->|?| n28
+  n16 -.->|?| n29
+  n16 --> n30
+  n16 --> n31
+  n16 -.->|?| n32
+  n16 -.->|?| n33
+  n16 -.->|?| n34
+  n17 -.->|?| n35
+  n17 -.->|?| n36
+  n17 --> n37
+  n17 --> n38
+  n17 --> n39
+  n17 -.->|?| n40
+  n18 --> n26
+  n18 --> n41
+  n22 --> n42
+  n23 --> n42
+  n24 -.->|?| n36
+  n24 --> n43
+  n29 --> n44
+  n31 --> n45
+  n32 -.->|?| n28
+  n32 -.->|?| n29
+  n32 --> n33
+  n32 --> n46
+  n34 --> n47
+  n34 --> n48
+  n34 --> n49
+  n34 -.->|?| n11
+  n34 -.->|?| n29
+  n34 --> n25
+  n34 --> n50
+  n37 --> n51
+  n37 --> n52
+  n37 --> n53
+  n37 --> n54
+  n39 --> n55
+  n39 --> n47
+  n39 --> n56
+  n39 --> n49
+  n39 --> n57
+  n39 -.->|?| n58
+  n39 -.->|?| n59
+  n40 -.->|?| n28
+  n40 --> n20
+  n40 --> n21
+  n44 -.->|?| n60
+  n45 --> n61
+  n45 --> n62
+  n45 --> n63
+  n45 --> n64
+  n50 --> n56
+  n50 --> n49
+  n50 --> n57
+  n50 -.->|?| n58
+  n52 --> n49
+  n52 --> n51
+  n54 --> n51
+  n57 --> n43
+  n57 --> n65
+  n58 --> n24
+  n59 --> n66
+  n60 --> n67
+  n61 --> n68
+  n62 --> n69
+  n62 --> n70
+  n62 --> n71
+  n63 --> n68
+  n64 --> n72
+  n71 --> n68
+  t0["+5 more"]:::faint
+  n67 -.- t0
+  t1["+1 more"]:::faint
+  n70 -.- t1
+  classDef faint fill:#eee,stroke:#bbb,color:#777
