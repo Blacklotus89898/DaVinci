@@ -35,7 +35,7 @@ kubectl -n default exec deploy/authentik-worker -- ak shell -c "from authentik.p
 Every `/console/api/*` call returns 401 "not signed in (no valid authentik session)". Warden logs `authjwt: jwks: no usable signing keys`, then, after the key is fixed, `algorithm "HS256" not accepted`.
 
 ### Cause
-The `warden-console` proxy provider's `signing_key` was `None` again while the keypair `warden-console-signing` still existed. Saving the provider in the authentik UI is the likely trigger (the UI has no signing-key field, see the section above).
+The `warden-console` proxy provider's `signing_key` was `None` again while the keypair `warden-console-signing` still existed. Corrected 2026-12-22: authentik clears it on every worker start (startup task `proxy_set_defaults`) and on every UI, API or blueprint save of the provider. See solutions/grove-authentik-jwt.md.
 
 ### Fix
 1. Check (read-only): `kubectl -n default exec deploy/authentik-worker -- ak shell -c "from authentik.providers.proxy.models import ProxyProvider as P; print(P.objects.get(name='warden-console').signing_key)"`
@@ -44,4 +44,4 @@ The `warden-console` proxy provider's `signing_key` was `None` again while the k
 4. **Sign out and in again:** `https://warden.lab.home/outpost.goauthentik.io/sign_out`. The existing outpost session keeps its HS256 token until it ends. No authentik restart was needed.
 
 ### Prevent
-After any edit of the `warden-console` provider in the UI, run step 1.
+Homelab CronJob `default/authentik-signing-keys` (Homelab #216) puts the key back every 10 minutes and pushes to ntfy `homelab-alerts`. If a push arrives and the console still says "not signed in", do step 4.

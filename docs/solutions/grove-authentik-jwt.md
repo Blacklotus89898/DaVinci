@@ -22,12 +22,12 @@ kubectl port-forward -n grove deploy/grove 18080:8080 &   # then: forged header 
 
 ### Traps
 - An outpost session from before the key change keeps its HS256 token: sign out at `https://grove.lab.home/outpost.goauthentik.io/sign_out` and in again.
-- Saving the provider in the authentik UI may clear `signing_key` (seen on warden-console 2026-12-09). Re-run the check above after any UI edit.
+- Any authentik worker restart, and any save of the provider (UI, API, blueprint), clears `signing_key`. See the 2026-12-22 entry.
 - Grove logs a rejected token as `debug: auth rejected: authjwt: ...`.
 
 ### 2026-12-22: signing key gone again, on almost every provider
 - Symptom: every Grove login rejected; log `authjwt: jwks: no usable signing keys`, then `jwks unavailable`. `/application/o/grove/jwks/` returned `{}`.
 - Found: `signing_key` was `None` on the grove, warden-console, paste, romm and koillection providers; only budget had one. The `grove-signing` keypair still existed.
-- Cause unknown. The authentik event log shows no `model_updated` for the grove provider, so the UI-save theory above is not confirmed. The old pod kept its cached keys; the failure showed only when the pod restarted (Homelab #189 deploy on 2026-12-21), and that deploy was then reverted although the image was not at fault.
+- Root cause (read in the 2025.2.4 source): the worker's startup task `proxy_set_defaults` (authentik/root/celery.py) calls `ProxyProvider.set_oauth_defaults()` on every proxy provider, which sets `signing_key = None`. The API serializer's `create`/`update` call it too, so UI, API and blueprint saves clear it as well. Budget kept its key because it is an OAuth2 provider, not a proxy provider. No event is logged (plain ORM save). Worker restarts: 2026-12-17 18:40 UTC (Homelab #177 changed worker.yaml) and 2026-12-22 14:57 UTC (#192), the second one an hour after the manual fix. The old Grove pod kept its cached keys; the failure showed only when the pod restarted (Homelab #189 deploy on 2026-12-21), and that deploy was then reverted although the image was not at fault.
 - Fix: the `ak shell` command in solutions/authentik-warden-console-setup.md, with `grove` / `grove-signing`. Grove fetches the keys again within a minute; no restart needed.
-- After any authentik change (new app, outpost edit), re-run the signing-key check for grove and warden-console.
+- Prevention: Homelab CronJob `default/authentik-signing-keys` (services/authentik/signing-keys.yaml, Homelab #216) puts the key back every 10 minutes with a plain model save and pushes "Login key restored: <name>" to ntfy `homelab-alerts`. A blueprint cannot do it: the importer saves through the serializer, which clears the key again. Upstream's intended path is HS256 with the client secret, which ADR 0001 ("never HMAC") rules out for now.
