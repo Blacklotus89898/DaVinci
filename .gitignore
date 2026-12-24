@@ -8,3 +8,5 @@ coverage
 .claude/settings.local.json
 .claude/worktrees/
 knowledge.env
+code-maps/
+code-maps.txt

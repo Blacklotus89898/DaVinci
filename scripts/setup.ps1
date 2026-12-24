@@ -60,4 +60,12 @@ if (-not $NoMcp) {
     }
 }
 
+if (-not $NoMcp) {
+    $SkillDir = Join-Path $HOME '.claude/skills/map-repo'
+    New-Item -ItemType Directory -Force $SkillDir | Out-Null
+    $skill = (Get-Content -Raw skills/map-repo/SKILL.md).Replace('{{DAVINCI}}', ($Repo -replace '\\', '/'))
+    [IO.File]::WriteAllText((Join-Path $SkillDir 'SKILL.md'), $skill)
+    Write-Host "==> installed skill map-repo in $SkillDir"
+}
+
 Write-Host '==> done. Keep devices in sync with: pwsh scripts/kb-sync.ps1'

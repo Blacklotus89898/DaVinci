@@ -18,3 +18,5 @@ if (git status --porcelain -- docs) {
 } else {
     Write-Host 'knowledge base up to date (nothing local to push)'
 }
+
+if (Test-Path code-maps.txt) { & "$PSScriptRoot\code-maps.ps1" }
