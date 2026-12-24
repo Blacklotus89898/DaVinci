@@ -18,7 +18,7 @@ DaVinci · `internal/config/config.go:45` · go
 
 ## ApplyForExecutable
 DaVinci · `internal/config/config.go:82` · go
-- Called by: `main` (cmd/knowledge-service/main.go:30), `main` (cmd/knowledge/main.go:14)
+- Called by: `main` (cmd/knowledge-service/main.go:32), `main` (cmd/knowledge/main.go:14)
 - Calls: `Apply`, `Root`
 - Libraries: os, path
 
@@ -34,7 +34,7 @@ DaVinci · `internal/config/config.go:125` · go
 
 ## Mounts
 DaVinci · `internal/config/config.go:141` · go
-- Called by: `doIngest` (cmd/knowledge/main.go:67), `main` (cmd/knowledge-service/main.go:30)
+- Called by: `doIngest` (cmd/knowledge/main.go:67), `main` (cmd/knowledge-service/main.go:32)
 - Calls: `isDir`, `validMountName`
 - Tests: `TestMountsSkipsMissingCodeMaps` (internal/config/mounts_test.go:42), `TestMounts` (internal/config/mounts_test.go:9)
 - Libraries: fmt, path, strings

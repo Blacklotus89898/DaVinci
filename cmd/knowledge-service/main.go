@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -150,6 +152,10 @@ func main() {
 
 func runHTTP(srv *mcp.Server, db *store.Store, logger *slog.Logger, addr string) {
 	authToken := env("AUTH_TOKEN", "")
+	if err := checkHTTPAuth(addr, authToken); err != nil {
+		logger.Error("refusing to start", "err", err)
+		os.Exit(1)
+	}
 
 	mux := http.NewServeMux()
 
@@ -226,13 +232,14 @@ func withTimeout(d time.Duration, next http.Handler) http.Handler {
 // bearerAuth wraps a handler requiring "Authorization: Bearer <token>" on all
 // non-health paths. The token is read from the AUTH_TOKEN environment variable.
 func bearerAuth(token string, next http.Handler) http.Handler {
-	want := "Bearer " + token
+	want := []byte("Bearer " + token)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/health" {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if r.Header.Get("Authorization") != want {
+		// Constant time, so response timing doesn't leak how much of the token matched.
+		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -258,4 +265,24 @@ func logLevel(s string) slog.Level {
 	default:
 		return slog.LevelInfo
 	}
+}
+
+// checkHTTPAuth refuses HTTP mode without AUTH_TOKEN unless addr binds only
+// the loopback interface: /mcp includes write_knowledge and delete_knowledge,
+// so an open port would let anyone on the network change the corpus.
+func checkHTTPAuth(addr, token string) error {
+	if token != "" {
+		return nil
+	}
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return fmt.Errorf("bad -http address %q: %w", addr, err)
+	}
+	if host == "localhost" {
+		return nil
+	}
+	if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
+		return nil
+	}
+	return fmt.Errorf("-http %s serves the network without AUTH_TOKEN, and /mcp can write and delete docs: set AUTH_TOKEN, or bind 127.0.0.1", addr)
 }

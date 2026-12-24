@@ -16,7 +16,7 @@ DaVinci · `internal/cache/cache.go:29` · go
 ## LRU.Set
 DaVinci · `internal/cache/cache.go:41` · go
 - Called by: `OllamaProvider.embedWith`? (internal/embed/ollama.go:51), `Search` (internal/store/search.go:28)
-- Tests: `TestLRUBasic`? (internal/cache/cache_test.go:9), `TestLRUConcurrent`? (internal/cache/cache_test.go:45), `TestLRUPurge`? (internal/cache/cache_test.go:30)
+- Tests: `TestBearerAuth`? (cmd/knowledge-service/auth_test.go:32), `TestLRUBasic`? (internal/cache/cache_test.go:9), `TestLRUConcurrent`? (internal/cache/cache_test.go:45), `TestLRUPurge`? (internal/cache/cache_test.go:30)
 - Libraries: container, sync
 
 ## LRU.Purge

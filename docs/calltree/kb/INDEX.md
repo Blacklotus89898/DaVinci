@@ -8,4 +8,4 @@ Entry points:
 - `cmd/knowledge-service/main.go::main`
 - `cmd/knowledge/main.go::main`
 
-28 files, 267 functions, 995 calls
+29 files, 270 functions, 1005 calls
