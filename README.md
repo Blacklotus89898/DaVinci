@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Blacklotus89898/DaVinci/actions/workflows/ci.yml/badge.svg)](https://github.com/Blacklotus89898/DaVinci/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/Blacklotus89898/DaVinci)](https://github.com/Blacklotus89898/DaVinci/releases)
-[![Go 1.24](https://img.shields.io/badge/go-1.24-00ADD8?logo=go)](go.mod)
+[![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8?logo=go)](go.mod)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 A lightweight MCP server that gives AI assistants a persistent, searchable knowledge base backed by **plain markdown files**.
@@ -25,7 +25,7 @@ sh scripts/setup.sh          # Linux / macOS / Git Bash
 pwsh scripts/setup.ps1       # Windows PowerShell
 ```
 
-The setup script builds both binaries (Go 1.24+ only, no `make` needed), pulls
+The setup script builds both binaries (Go 1.27+ only, no `make` needed), pulls
 `nomic-embed-text` if Ollama is running (TF-IDF fallback otherwise), indexes `docs/`,
 runs a smoke search, writes `knowledge.env` (per-device settings, gitignored) and registers
 the `knowledge` MCP server with Claude Code at user scope — **the executable path only, no
@@ -52,7 +52,7 @@ the KB; restart the MCP client after a pull so the server re-indexes.
 
 ## Quick Start
 
-**Prerequisites**: Go 1.24+, Make
+**Prerequisites**: Go 1.27+, Make
 
 For semantic search (recommended): [Ollama](https://ollama.com) with `nomic-embed-text`. Without it the server falls back to TF-IDF keyword search silently — everything works, just with weaker paraphrase matching.
 
@@ -267,10 +267,11 @@ Exposes:
 ## Docker
 
 ```bash
+mkdir -p data
 docker compose up -d
 ```
 
-`docker-compose.yml` starts knowledge-service (port 3737) + Ollama. The `./docs` directory is mounted read-write so `write_knowledge` can persist new entries to disk. On first run, pull the embedding model:
+`docker-compose.yml` starts knowledge-service (port 3737) + Ollama. `./docs` and `./data` are mounted read-write so `write_knowledge` can persist new entries to disk. The image is distroless and runs as nonroot (no shell), so the service runs as uid/gid `DOCS_UID`/`DOCS_GID` (default 1000), which must own both folders. Images are tagged by release (`0.3.2`, `0.3`), never `latest`. On first run, pull the embedding model:
 
 ```bash
 docker compose exec ollama ollama pull nomic-embed-text

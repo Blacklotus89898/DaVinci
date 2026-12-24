@@ -2,6 +2,8 @@ name: Release
 
 # Dispatched by auto-release.yml with --ref <tag> (a GITHUB_TOKEN tag push starts
 # no workflows); a hand-pushed tag still works.
+# Actions are pinned to a commit within the major they were on (this workflow
+# only runs on a tag, so a PR can't test an upgrade); Dependabot moves them.
 on:
   workflow_dispatch:
   push:
@@ -26,9 +28,9 @@ jobs:
             ext: .exe
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: go.mod
           cache: true
@@ -50,7 +52,7 @@ jobs:
             ./cmd/knowledge
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: binaries-${{ matrix.goos }}-${{ matrix.goarch }}
           path: dist/
@@ -64,7 +66,7 @@ jobs:
 
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: binaries-*
           merge-multiple: true
@@ -77,7 +79,7 @@ jobs:
           cat checksums.txt
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: |
             dist/*
@@ -109,7 +111,6 @@ jobs:
             echo "|-----|-------|"
             echo "| Version | \`ghcr.io/${REPO}:${VERSION#v}\` |"
             echo "| Major.Minor | \`ghcr.io/${REPO}:$(echo ${VERSION#v} | cut -d. -f1,2)\` |"
-            echo "| Latest | \`ghcr.io/${REPO}:latest\` |"
             echo ""
             echo "### Verify"
             echo ""
@@ -133,16 +134,16 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -150,16 +151,15 @@ jobs:
 
       - name: Docker metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -169,6 +169,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: VERSION=${{ github.ref_name }}
+          sbom: true
+          provenance: mode=max
 
       - name: Summary
         run: |
@@ -181,7 +183,6 @@ jobs:
             echo "|-----|-------|"
             echo "| Version | \`ghcr.io/${REPO}:${VERSION#v}\` |"
             echo "| Major.Minor | \`ghcr.io/${REPO}:$(echo ${VERSION#v} | cut -d. -f1,2)\` |"
-            echo "| Latest | \`ghcr.io/${REPO}:latest\` |"
             echo ""
             echo "**Platforms:** \`linux/amd64\` · \`linux/arm64\`"
             echo ""

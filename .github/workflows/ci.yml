@@ -1,5 +1,7 @@
 name: CI
 
+# Actions are pinned to a commit; Dependabot (monthly) moves them.
+
 on:
   push:
     branches: [main]
@@ -11,9 +13,9 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
@@ -69,19 +71,17 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
 
-      # Install golangci-lint directly to avoid composite-action Node version issues.
-      - name: Install golangci-lint
-        run: curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b "$(go env GOPATH)/bin" latest
-
       - name: golangci-lint
-        run: golangci-lint run ./...
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0 # config: .golangci.yml
 
       - name: Summary
         if: always()
@@ -105,20 +105,17 @@ jobs:
     name: Security
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Use the latest stable Go so govulncheck sees a fully-patched stdlib.
-      # CVEs in Go's own crypto/tls or x509 packages are only fixed by upgrading Go;
-      # they are not actionable from within the module.
-      - uses: actions/setup-go@v5
+      # The go.mod version is the one releases build with, so a stdlib CVE
+      # here is a real one: fix it by moving go.mod to the patched release.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: stable
+          go-version-file: go.mod
           cache: true
 
-      - name: govulncheck
-        run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
-          govulncheck ./...
+      - name: govulncheck (only vulnerabilities in code DaVinci calls)
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
       - name: Summary
         if: always()
@@ -135,5 +132,30 @@ jobs:
             echo "|------|--------|"
             echo "| govulncheck | ${VULN_STATUS} |"
             echo ""
-            echo "> Go **stable** is used so the scanner sees a fully-patched stdlib, avoiding false-positive CVEs in \`crypto/tls\` / \`x509\`."
+            echo "> Scanned with the go.mod Go version, the one releases build with."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  image:
+    name: Image scan
+    runs-on: ubuntu-latest
+    # The release image, scanned on every PR: a fixable HIGH or CRITICAL fails.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: knowledge-service:scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: knowledge-service:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Runs as nonroot
+        run: test "$(docker image inspect -f '{{.Config.User}}' knowledge-service:scan)" = "nonroot:nonroot"
