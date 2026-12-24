@@ -49,7 +49,9 @@ done < "$list"
 old=$(sed -n 's/^KB_MOUNTS=//p' "$env" | tr -d '\r' | tail -n 1)
 kept=$(printf '%s' "$old" | tr ';' '\n' | awk -F= 'NF && ($1 !~ /^code-/ || $1 ~ /^code-local-/)' | paste -sd ';' -)
 new=$(printf '%s%s' "$kept" "$mounts" | sed 's/^;//')
-if [ "$new" != "$old" ]; then
+sorted() { printf '%s' "$1" | tr ';' '\n' | grep . | sort; }
+# Same entries in another order (a hand edit) count as unchanged.
+if [ "$(sorted "$new")" != "$(sorted "$old")" ]; then
   tmp="$env.tmp"
   if grep -q '^KB_MOUNTS=' "$env"; then
     awk -v v="KB_MOUNTS=$new" '/^KB_MOUNTS=/ { print v; next } { print }' "$env" > "$tmp"

@@ -63,13 +63,16 @@ func main() {
 		}
 	}
 
-	mounts, err := config.Mounts(os.Getenv("KB_MOUNTS"), root, docsPath)
+	mounts, skipped, err := config.Mounts(os.Getenv("KB_MOUNTS"), root, docsPath)
 	if err != nil {
 		logger.Error("bad KB_MOUNTS", "err", err)
 		os.Exit(1)
 	}
 	for _, m := range mounts {
 		logger.Info("read-only mount", "prefix", m.Name+"/", "root", m.Root)
+	}
+	for _, name := range skipped {
+		logger.Warn("code map mount skipped: its folder is gone (re-run scripts/code-maps)", "prefix", name+"/")
 	}
 
 	db, err := store.Open(dbPath)

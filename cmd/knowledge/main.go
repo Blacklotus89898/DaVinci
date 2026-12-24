@@ -70,13 +70,16 @@ func doIngest(db *store.Store, root string) {
 		docsPath = os.Args[2]
 	}
 	// Mounts must be ingested too: Ingest prunes every doc it did not walk.
-	mounts, err := config.Mounts(os.Getenv("KB_MOUNTS"), root, docsPath)
+	mounts, skipped, err := config.Mounts(os.Getenv("KB_MOUNTS"), root, docsPath)
 	if err != nil {
 		fatalf("%v", err)
 	}
 	fmt.Printf("Ingesting %s ...\n", docsPath)
 	for _, m := range mounts {
 		fmt.Printf("  + %s/ (read-only) from %s\n", m.Name, m.Root)
+	}
+	for _, name := range skipped {
+		fmt.Printf("  - %s/ skipped: its folder is gone (re-run scripts/code-maps)\n", name)
 	}
 	if err := store.Ingest(db, docsPath, mounts...); err != nil {
 		fatalf("ingest: %v", err)

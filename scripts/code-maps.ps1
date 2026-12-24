@@ -46,7 +46,9 @@ $old = ($lines | Where-Object { $_ -like 'KB_MOUNTS=*' } | Select-Object -Last 1
 $old = if ($old) { $old.Substring(10) } else { '' }
 $kept = @($old -split ';' | Where-Object { $_ -and (($_ -notlike 'code-*') -or ($_ -like 'code-local-*')) })
 $new = (@($kept) + $mounts) -join ';'
-if ($new -ne $old) {
+# Same entries in another order (a hand edit) count as unchanged.
+$sameSet = (@($new -split ';' | Where-Object { $_ } | Sort-Object) -join ';') -eq (@($old -split ';' | Where-Object { $_ } | Sort-Object) -join ';')
+if (-not $sameSet) {
     if ($lines -like 'KB_MOUNTS=*') { $lines = $lines | ForEach-Object { if ($_ -like 'KB_MOUNTS=*') { "KB_MOUNTS=$new" } else { $_ } } }
     else { $lines += "KB_MOUNTS=$new" }
     [IO.File]::WriteAllText($envFile, (($lines -join "`n") + "`n"))

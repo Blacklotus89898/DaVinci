@@ -134,8 +134,11 @@ type Mount struct{ Name, Root string }
 // contain ':'). Relative dirs resolve against the install root, never the cwd.
 // A name must be lowercase [a-z0-9-], must not shadow a top-level directory
 // of docsPath (paths would become ambiguous), and its dir must exist.
-func Mounts(value, root, docsPath string) ([]Mount, error) {
-	var out []Mount
+//
+// Exception: a missing dir for a "code-" mount (written by scripts/code-maps
+// or the map-repo skill, and rebuilt by them) is skipped and its name returned
+// in skipped, so a deleted clone does not stop startup.
+func Mounts(value, root, docsPath string) (out []Mount, skipped []string, err error) {
 	seen := map[string]bool{}
 	for _, entry := range strings.Split(value, ";") {
 		entry = strings.TrimSpace(entry)
@@ -145,24 +148,28 @@ func Mounts(value, root, docsPath string) ([]Mount, error) {
 		name, dir, ok := strings.Cut(entry, "=")
 		name, dir = strings.TrimSpace(name), strings.TrimSpace(dir)
 		if !ok || !validMountName(name) || dir == "" {
-			return nil, fmt.Errorf("KB_MOUNTS: %q is not name=dir with a lowercase [a-z0-9-] name", entry)
+			return nil, nil, fmt.Errorf("KB_MOUNTS: %q is not name=dir with a lowercase [a-z0-9-] name", entry)
 		}
 		if seen[name] {
-			return nil, fmt.Errorf("KB_MOUNTS: mount %q listed twice", name)
+			return nil, nil, fmt.Errorf("KB_MOUNTS: mount %q listed twice", name)
 		}
 		if !filepath.IsAbs(dir) {
 			dir = filepath.Join(root, dir)
 		}
 		if !isDir(dir) {
-			return nil, fmt.Errorf("KB_MOUNTS: %s: %s is not a directory", name, dir)
+			if strings.HasPrefix(name, "code-") {
+				skipped = append(skipped, name)
+				continue
+			}
+			return nil, nil, fmt.Errorf("KB_MOUNTS: %s: %s is not a directory", name, dir)
 		}
 		if docsPath != "" && isDir(filepath.Join(docsPath, name)) {
-			return nil, fmt.Errorf("KB_MOUNTS: mount %q shadows %s — rename the mount", name, filepath.Join(docsPath, name))
+			return nil, nil, fmt.Errorf("KB_MOUNTS: mount %q shadows %s — rename the mount", name, filepath.Join(docsPath, name))
 		}
 		seen[name] = true
 		out = append(out, Mount{Name: name, Root: dir})
 	}
-	return out, nil
+	return out, skipped, nil
 }
 
 func validMountName(s string) bool {
