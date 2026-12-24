@@ -1,6 +1,6 @@
 # DaVinci work for the Warden pilot
 
-Proposed work from [Warden PR #34](https://github.com/Blacklotus89898/Warden/pull/34). Use the [pinned backlog](https://github.com/Blacklotus89898/Warden/blob/70ac42b62741ab32a8f7ae278e6d22006749973a/docs/product/BACKLOG.md) for dependencies outside this repository. Check current main and the shared tracker before claiming a ticket.
+Proposed work from [Warden PR #34](https://github.com/Blacklotus89898/Warden/pull/34). Use the [pinned backlog](https://github.com/Blacklotus89898/Warden/blob/d31ad6e5ce08554f02017c0c63575a49ca2fdcca/docs/product/BACKLOG.md) for dependencies outside this repository. Check current main and the shared tracker before claiming a ticket.
 
 Start with a synthetic benchmark around `internal/store/search.go`. Keep the baseline reproducible without Ollama and measure hybrid mode separately. Require review before incorporating incident outcomes. Warden owns D04 and retains read-only access.
 
@@ -14,6 +14,17 @@ Start with a synthetic benchmark around `internal/store/search.go`. Keep the bas
 
 ## Handoff
 
-Follow the repository's current contributor instructions and [handoff guide](https://github.com/Blacklotus89898/Warden/blob/70ac42b62741ab32a8f7ae278e6d22006749973a/docs/product/README.md). Claim one ticket, record the base revision and attach a failing fixture before implementing. Include test results, remaining risks and rollback instructions in the implementation PR. Keep real customer data out of version control.
+Follow the repository's current contributor instructions and [handoff guide](https://github.com/Blacklotus89898/Warden/blob/d31ad6e5ce08554f02017c0c63575a49ca2fdcca/docs/product/README.md). Claim one ticket, record the base revision and attach a failing fixture before implementing. Include test results, remaining risks and rollback instructions in the implementation PR. Keep real customer data out of version control.
 
-See the [code map contract](https://github.com/Blacklotus89898/Warden/blob/70ac42b62741ab32a8f7ae278e6d22006749973a/docs/product/CALLTREE.md) and [pilot gates](https://github.com/Blacklotus89898/Warden/blob/70ac42b62741ab32a8f7ae278e6d22006749973a/docs/product/RELEASE.md). This document does not authorize a deployment.
+See the [code map contract](https://github.com/Blacklotus89898/Warden/blob/d31ad6e5ce08554f02017c0c63575a49ca2fdcca/docs/product/CALLTREE.md) and [pilot gates](https://github.com/Blacklotus89898/Warden/blob/d31ad6e5ce08554f02017c0c63575a49ca2fdcca/docs/product/RELEASE.md). This document does not authorize a deployment.
+
+## Additional work
+
+Keep D01 first. Include recurring incidents that share the same error text but have different causes. Warden W16 consumes the evaluated matches.
+
+| ID | Needs | Work | Acceptance |
+|---|---|---|---|
+| D07 | D01,D02 | DaVinci, benchmark incident similarity against labeled positive and hard-negative pairs. Partition evaluation by service and time. | Report precision at three, false matches and abstentions against keyword baseline. No future resolutions or unauthorized documents in results. |
+| D08 | D03 | DaVinci, validate runbook freshness, ownership, referenced paths and last successful replay. Queue conflicts for human review. | Stale, contradictory and failed instructions lose verified status. Never execute commands extracted from Markdown. |
+
+See the [updated backlog](https://github.com/Blacklotus89898/Warden/blob/d31ad6e5ce08554f02017c0c63575a49ca2fdcca/docs/product/BACKLOG.md) for cross-repository dependencies and pilot gates.
