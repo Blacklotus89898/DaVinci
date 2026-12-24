@@ -119,6 +119,7 @@ sh scripts/code-maps.sh                  # or pwsh scripts/code-maps.ps1
 - A repo with no pages on `main` yet is skipped with a message.
 - `kb-sync` runs it after its own pull when `code-maps.txt` exists. Restart the session to re-index, as with any pull.
 - Private repos clone with your normal git credentials, and the pages stay on this machine.
+- For any other repo, the `map-repo` skill (installed by `setup` into `~/.claude/skills/`) maps it locally with CallTree into `code-maps/local-<name>/` and mounts it as `code-local-<name>/`. Nothing is committed.
 
 ## Wiring into OpenCode
 

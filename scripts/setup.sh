@@ -63,4 +63,11 @@ if [ "$REGISTER" = 1 ]; then
   fi
 fi
 
+if [ "$REGISTER" = 1 ]; then
+  SKILLDIR="$HOME/.claude/skills/map-repo"
+  mkdir -p "$SKILLDIR"
+  sed "s|{{DAVINCI}}|$REPO|g" skills/map-repo/SKILL.md > "$SKILLDIR/SKILL.md"
+  echo "==> installed skill map-repo in $SKILLDIR"
+fi
+
 echo "==> done. Keep devices in sync with: sh scripts/kb-sync.sh"
