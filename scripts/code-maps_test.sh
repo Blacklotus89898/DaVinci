@@ -57,6 +57,16 @@ printf 'LOG_LEVEL=warn\n' > "$tmp/dv/knowledge.env"
 run >/dev/null 2>&1
 grep -qx 'KB_MOUNTS=code-good=code-maps/good/docs/calltree/kb' "$tmp/dv/knowledge.env" || fail "no line appended"
 
+# 4b. A quoted setting with a Windows path: read as the loader reads it, backslashes kept.
+printf '%s\n' 'KB_MOUNTS="csus=C:\team\knowledge;code-old=y"' > "$tmp/dv/knowledge.env"
+run >/dev/null 2>&1
+grep -qxF 'KB_MOUNTS=csus=C:\team\knowledge;code-good=code-maps/good/docs/calltree/kb' "$tmp/dv/knowledge.env" \
+  || fail "quoted/backslash: $(grep KB_MOUNTS "$tmp/dv/knowledge.env")"
+printf '%s\n' "KB_MOUNTS='csus=C:\x'" > "$tmp/dv/knowledge.env"
+run >/dev/null 2>&1
+grep -qxF 'KB_MOUNTS=csus=C:\x;code-good=code-maps/good/docs/calltree/kb' "$tmp/dv/knowledge.env" \
+  || fail "single-quoted: $(grep KB_MOUNTS "$tmp/dv/knowledge.env")"
+
 # 5. No knowledge.env: a hint, exit 1, nothing created.
 rm "$tmp/dv/knowledge.env"
 if run >/dev/null 2>&1; then fail "ran without knowledge.env"; fi

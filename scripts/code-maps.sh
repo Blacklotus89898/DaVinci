@@ -46,7 +46,9 @@ while IFS= read -r line || [ -n "$line" ]; do
   mounts="$mounts;code-$name=code-maps/$name/docs/calltree/kb"
 done < "$list"
 
-old=$(sed -n 's/^KB_MOUNTS=//p' "$env" | tr -d '\r' | tail -n 1)
+# Read the value as the loader does: trimmed, one pair of surrounding quotes dropped.
+old=$(sed -n 's/^KB_MOUNTS=//p' "$env" | tr -d '\r' | tail -n 1 | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+  -e 's/^"\(.*\)"$/\1/' -e "s/^'\\(.*\\)'\$/\\1/")
 kept=$(printf '%s' "$old" | tr ';' '\n' | awk -F= 'NF && ($1 !~ /^code-/ || $1 ~ /^code-local-/)' | paste -sd ';' -)
 new=$(printf '%s%s' "$kept" "$mounts" | sed 's/^;//')
 sorted() { printf '%s' "$1" | tr ';' '\n' | grep . | sort; }
@@ -54,7 +56,8 @@ sorted() { printf '%s' "$1" | tr ';' '\n' | grep . | sort; }
 if [ "$(sorted "$new")" != "$(sorted "$old")" ]; then
   tmp="$env.tmp"
   if grep -q '^KB_MOUNTS=' "$env"; then
-    awk -v v="KB_MOUNTS=$new" '/^KB_MOUNTS=/ { print v; next } { print }' "$env" > "$tmp"
+    # Through the environment, not awk -v, which would turn C:\team into C:<tab>eam.
+    KB_LINE="KB_MOUNTS=$new" awk '/^KB_MOUNTS=/ { print ENVIRON["KB_LINE"]; next } { print }' "$env" > "$tmp"
   else
     cp "$env" "$tmp" && printf 'KB_MOUNTS=%s\n' "$new" >> "$tmp"
   fi

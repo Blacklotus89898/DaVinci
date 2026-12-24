@@ -43,7 +43,11 @@ foreach ($raw in Get-Content $list) {
 
 $lines = @(Get-Content $envFile)
 $old = ($lines | Where-Object { $_ -like 'KB_MOUNTS=*' } | Select-Object -Last 1)
-$old = if ($old) { $old.Substring(10) } else { '' }
+$old = if ($old) { $old.Substring(10).Trim() } else { '' }
+# Read the value as the loader does: one pair of surrounding quotes dropped.
+if ($old.Length -ge 2 -and (($old[0] -eq '"' -and $old[-1] -eq '"') -or ($old[0] -eq "'" -and $old[-1] -eq "'"))) {
+    $old = $old.Substring(1, $old.Length - 2)
+}
 $kept = @($old -split ';' | Where-Object { $_ -and (($_ -notlike 'code-*') -or ($_ -like 'code-local-*')) })
 $new = (@($kept) + $mounts) -join ';'
 # Same entries in another order (a hand edit) count as unchanged.
