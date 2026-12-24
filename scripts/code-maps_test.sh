@@ -45,6 +45,13 @@ out=$(run 2>&1)
 [ -f "$tmp/dv/code-maps/good/docs/calltree/kb/a.go.md" ] || fail "pull did not bring the new page"
 echo "$out" | grep -q 'restart the session' || fail "no restart hint after a pull: $out"
 
+# 3b. Same mounts in a hand-edited order: left as they are, nothing to restart.
+printf 'KB_MOUNTS=code-good=code-maps/good/docs/calltree/kb;code-local-z=w;csus=../x\n' > "$tmp/dv/knowledge.env"
+out=$(run 2>&1)
+grep -qx 'KB_MOUNTS=code-good=code-maps/good/docs/calltree/kb;code-local-z=w;csus=../x' "$tmp/dv/knowledge.env" \
+  || fail "reordered: $(grep KB_MOUNTS "$tmp/dv/knowledge.env")"
+echo "$out" | grep -q 'restart the session' && fail "restart hint for a reorder only: $out"
+
 # 4. No KB_MOUNTS line: one is appended.
 printf 'LOG_LEVEL=warn\n' > "$tmp/dv/knowledge.env"
 run >/dev/null 2>&1
