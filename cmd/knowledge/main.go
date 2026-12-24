@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/blacklotus88888/knowledge-service/internal/config"
-	"github.com/blacklotus88888/knowledge-service/internal/embed"
-	"github.com/blacklotus88888/knowledge-service/internal/store"
+	"github.com/Blacklotus89898/DaVinci/internal/config"
+	"github.com/Blacklotus89898/DaVinci/internal/embed"
+	"github.com/Blacklotus89898/DaVinci/internal/store"
 )
 
 func main() {

@@ -11,9 +11,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/blacklotus88888/knowledge-service/internal/chunker"
-	"github.com/blacklotus88888/knowledge-service/internal/gitsync"
-	"github.com/blacklotus88888/knowledge-service/internal/store"
+	"github.com/Blacklotus89898/DaVinci/internal/chunker"
+	"github.com/Blacklotus89898/DaVinci/internal/gitsync"
+	"github.com/Blacklotus89898/DaVinci/internal/store"
 )
 
 // call invokes one tool and returns its text, or the error message when the

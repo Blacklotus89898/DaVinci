@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/blacklotus88888/knowledge-service/internal/store"
+	"github.com/Blacklotus89898/DaVinci/internal/store"
 )
 
 // newMountServer builds a server whose docs dir has one personal doc and a

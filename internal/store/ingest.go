@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/blacklotus88888/knowledge-service/internal/chunker"
-	"github.com/blacklotus88888/knowledge-service/internal/config"
+	"github.com/Blacklotus89898/DaVinci/internal/chunker"
+	"github.com/Blacklotus89898/DaVinci/internal/config"
 )
 
 type pendingDoc struct {

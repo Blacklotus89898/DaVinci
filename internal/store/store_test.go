@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/blacklotus88888/knowledge-service/internal/embed"
+	"github.com/Blacklotus89898/DaVinci/internal/embed"
 )
 
 // fakeProvider is a deterministic in-process embed.Provider for tests.

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/blacklotus88888/knowledge-service/internal/embed"
+	"github.com/Blacklotus89898/DaVinci/internal/embed"
 )
 
 const (
