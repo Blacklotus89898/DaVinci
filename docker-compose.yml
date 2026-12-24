@@ -1,14 +1,17 @@
 services:
   knowledge-service:
-    # Pull the published image from GHCR. To build from source instead:
-    #   docker compose up --build
-    image: ghcr.io/blacklotus88888/knowledge-service:latest
+    # The published image, by release version (there is no :latest). To build
+    # from source instead: docker compose up --build
+    image: ghcr.io/blacklotus89898/davinci:${DAVINCI_VERSION:-0.3.2}
     build: .
+    # The image runs as nonroot; run as the owner of ./docs and ./data so
+    # write_knowledge can save to them (find yours with: id -u; id -g).
+    user: "${DOCS_UID:-1000}:${DOCS_GID:-1000}"
     restart: unless-stopped
     ports:
       - "3737:3737"
     volumes:
-      - knowledge-data:/data
+      - ./data:/data # create it first (mkdir data), or Docker makes it root-owned
       - ./docs:/docs
     environment:
       DB_PATH: /data/knowledge.db
@@ -21,12 +24,8 @@ services:
     depends_on:
       ollama:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3737/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+    # No healthcheck: the distroless image has no shell or wget. Probe
+    # http://localhost:3737/health from outside (it needs no token).
 
   ollama:
     image: ollama/ollama:latest
@@ -41,5 +40,4 @@ services:
       start_period: 30s
 
 volumes:
-  knowledge-data:
   ollama-models:

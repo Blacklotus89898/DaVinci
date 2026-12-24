@@ -15,7 +15,7 @@ REGISTER=1
 ext=""
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ext=".exe" ;; esac
 
-command -v go >/dev/null || { echo "Go 1.24+ is required (https://go.dev/dl/)"; exit 1; }
+command -v go >/dev/null || { echo "Go 1.27+ is required (https://go.dev/dl/)"; exit 1; }
 echo "==> building ($(go version | awk '{print $3}'))"
 mkdir -p bin
 VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo dev)

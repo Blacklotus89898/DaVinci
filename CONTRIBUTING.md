@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Go 1.24+
+- Go 1.27+
 - [Ollama](https://ollama.ai) with `nomic-embed-text` (optional but recommended)
 - Make
 

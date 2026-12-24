@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path "$PSScriptRoot\..").Path
 Set-Location $Repo
 
-if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw 'Go 1.24+ is required (https://go.dev/dl/)' }
+if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw 'Go 1.27+ is required (https://go.dev/dl/)' }
 Write-Host "==> building ($((go version) -split ' ' | Select-Object -Index 2))"
 New-Item -ItemType Directory -Force bin | Out-Null
 $Version = (git describe --tags --always --dirty 2>$null); if (-not $Version) { $Version = 'dev' }
