@@ -14,10 +14,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/blacklotus88888/knowledge-service/internal/chunker"
-	"github.com/blacklotus88888/knowledge-service/internal/gitsync"
-	"github.com/blacklotus88888/knowledge-service/internal/lock"
-	"github.com/blacklotus88888/knowledge-service/internal/store"
+	"github.com/Blacklotus89898/DaVinci/internal/chunker"
+	"github.com/Blacklotus89898/DaVinci/internal/gitsync"
+	"github.com/Blacklotus89898/DaVinci/internal/lock"
+	"github.com/Blacklotus89898/DaVinci/internal/store"
 )
 
 // supportedVersions lists protocol versions this server can speak, newest first.

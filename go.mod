@@ -1,4 +1,4 @@
-module github.com/blacklotus88888/knowledge-service
+module github.com/Blacklotus89898/DaVinci
 
 go 1.27.5
 

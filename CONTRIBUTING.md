@@ -9,7 +9,7 @@
 ## Local setup
 
 ```bash
-git clone https://github.com/blacklotus88888/knowledge-service
+git clone https://github.com/Blacklotus89898/DaVinci
 cd knowledge-service
 
 # Build both binaries

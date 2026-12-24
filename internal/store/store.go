@@ -9,8 +9,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/blacklotus88888/knowledge-service/internal/cache"
-	"github.com/blacklotus88888/knowledge-service/internal/embed"
+	"github.com/Blacklotus89898/DaVinci/internal/cache"
+	"github.com/Blacklotus89898/DaVinci/internal/embed"
 	_ "modernc.org/sqlite"
 )
 

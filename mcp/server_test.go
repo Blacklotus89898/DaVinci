@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/blacklotus88888/knowledge-service/internal/store"
+	"github.com/Blacklotus89898/DaVinci/internal/store"
 )
 
 // --- helpers ---
@@ -544,11 +544,11 @@ func TestDemoteHeadings(t *testing.T) {
 
 func TestSlugify(t *testing.T) {
 	cases := map[string]string{
-		"Drain Node":    "drain-node",
-		"drain  node!":  "drain-node",
-		" K8s -- Pods ": "k8s-pods",
+		"Drain Node":     "drain-node",
+		"drain  node!":   "drain-node",
+		" K8s -- Pods ":  "k8s-pods",
 		"restart:argocd": "restart-argocd",
-		"---":           "",
+		"---":            "",
 	}
 	for in, want := range cases {
 		if got := slugify(in); got != want {
