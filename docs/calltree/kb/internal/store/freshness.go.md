@@ -13,6 +13,7 @@ DaVinci · `internal/store/freshness.go:31` · go
 
 ## Store.DocStatusOf
 DaVinci · `internal/store/freshness.go:44` · go
+- Called by: `Server.toolSearch` (registers) (mcp/server.go:407)
 - Libraries: database
 
 ## Store.LogGap

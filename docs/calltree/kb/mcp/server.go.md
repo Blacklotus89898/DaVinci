@@ -99,6 +99,7 @@ DaVinci · `mcp/server.go:376` · go
 DaVinci · `mcp/server.go:407` · go
 - Called by: `Server.handleToolCall` (mcp/server.go:376)
 - Calls: `Search` (internal/store/search.go:28), `Server.replyErr`, `Server.reply`, `Store.HasProvider` (internal/store/store.go:284), `Store.LogGap` (internal/store/freshness.go:56), `allWeak`, `formatResults`
+- Registers: `Store.DocStatusOf` (internal/store/freshness.go:44)
 - Libraries: encoding, log, strings
 
 ## Server.toolRead

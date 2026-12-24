@@ -6,7 +6,7 @@ generated_by: calltree
 ## call
 DaVinci · `mcp/quality_test.go:21` · go
 - Calls: `exchange` (mcp/server_test.go:31)
-- Tests: `TestReadKnowledge` (mcp/quality_test.go:31), `TestWriteCommitsAndPushesWithGitSync` (mcp/quality_test.go:107)
+- Tests: `TestMountReadAndReadOnly` (registers) (mcp/mount_test.go:63), `TestReadKnowledge` (mcp/quality_test.go:31), `TestWriteCommitsAndPushesWithGitSync` (mcp/quality_test.go:107)
 - Libraries: encoding, testing
 
 ## TestReadKnowledge

@@ -23,6 +23,7 @@ DaVinci · `mcp/mount_test.go:48` · go
 ## TestMountReadAndReadOnly
 DaVinci · `mcp/mount_test.go:63` · go
 - Calls: `exchange` (mcp/server_test.go:31), `newMountServer`, `toolText`
+- Registers: `call` (mcp/quality_test.go:21)
 - Libraries: os, path, strings, testing
 
 ## TestMountSurvivesReingestAndPersonalWrite

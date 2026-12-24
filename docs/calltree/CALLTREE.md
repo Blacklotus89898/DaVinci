@@ -4,12 +4,12 @@ Edges: solid = resolved, `?` = guessed by name, `??` = ambiguous, grey = unresol
 
 | Entry point | Functions | Cut off |
 |---|---:|---:|
-| [`cmd/knowledge-service/main.go::main`](#cmdknowledge-servicemaingomain) | 80 | 27 |
+| [`cmd/knowledge-service/main.go::main`](#cmdknowledge-servicemaingomain) | 80 | 28 |
 | [`cmd/knowledge/main.go::main`](#cmdknowledgemaingomain) | 73 | 6 |
 
 ## `cmd/knowledge-service/main.go::main`
 
-80 functions, 120 calls, 27 cut off by limits
+80 functions, 120 calls, 28 cut off by limits
 
 ```mermaid
 flowchart LR
@@ -245,7 +245,7 @@ flowchart LR
   n69 -.- t2
   t3["+3 more"]:::faint
   n70 -.- t3
-  t4["+5 more"]:::faint
+  t4["+6 more"]:::faint
   n71 -.- t4
   t5["+7 more"]:::faint
   n72 -.- t5
