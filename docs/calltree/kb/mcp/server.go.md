@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## Server.SetMounts
 DaVinci · `mcp/server.go:39` · go
-- Called by: `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `main`? (cmd/knowledge-service/main.go:32)
 - Tests: `newMountServer`? (mcp/mount_test.go:15)
 
 ## Server.mountOf
@@ -20,12 +20,12 @@ DaVinci · `mcp/server.go:52` · go
 
 ## Server.EnableGitSync
 DaVinci · `mcp/server.go:58` · go
-- Called by: `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `main`? (cmd/knowledge-service/main.go:32)
 - Tests: `TestWriteCommitsAndPushesWithGitSync`? (mcp/quality_test.go:107)
 
 ## Server.Wait
 DaVinci · `mcp/server.go:62` · go
-- Called by: `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `main`? (cmd/knowledge-service/main.go:32)
 - Tests: `TestWriteCommitsAndPushesWithGitSync`? (mcp/quality_test.go:107)
 - Libraries: log, sync, time
 
@@ -43,7 +43,7 @@ DaVinci · `mcp/server.go:95` · go
 
 ## NewServer
 DaVinci · `mcp/server.go:115` · go
-- Called by: `main` (cmd/knowledge-service/main.go:30)
+- Called by: `main` (cmd/knowledge-service/main.go:32)
 - Tests: `TestToolCallWriteWithDocsPath` (mcp/server_test.go:386), `TestWriteCommitsAndPushesWithGitSync` (mcp/quality_test.go:107), `TestWriteWithoutDocsPathRejected` (mcp/server_test.go:658), `newTestServer` (mcp/server_test.go:18)
 
 ## Server.lockPath
@@ -53,20 +53,20 @@ DaVinci · `mcp/server.go:120` · go
 
 ## Server.Run
 DaVinci · `mcp/server.go:126` · go
-- Called by: `Syncer.git`? (internal/gitsync/gitsync.go:101), `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `Syncer.git`? (internal/gitsync/gitsync.go:101), `main`? (cmd/knowledge-service/main.go:32)
 - Calls: `Server.handle`
 - Tests: `exchangeAll` (mcp/server_test.go:58), `exchange` (mcp/server_test.go:31)
 - Libraries: bufio, encoding, log
 
 ## Server.HandleRequest
 DaVinci · `mcp/server.go:148` · go
-- Called by: `runHTTP` (cmd/knowledge-service/main.go:151)
+- Called by: `runHTTP` (cmd/knowledge-service/main.go:153)
 - Calls: `Server.handle`, `Server.replyErr`
 - Libraries: encoding
 
 ## OpenAITools
 DaVinci · `mcp/server.go:161` · go
-- Called by: `runHTTP` (cmd/knowledge-service/main.go:151)
+- Called by: `runHTTP` (cmd/knowledge-service/main.go:153)
 - Calls: `toolsList`
 
 ## Server.reply

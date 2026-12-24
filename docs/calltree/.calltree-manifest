@@ -1,6 +1,7 @@
 cmd_knowledge_service_main_go_main.mmd
 cmd_knowledge_main_go_main.mmd
 CALLTREE.md
+kb/cmd/knowledge-service/auth_test.go.md
 kb/cmd/knowledge-service/main.go.md
 kb/cmd/knowledge/main.go.md
 kb/internal/cache/cache.go.md

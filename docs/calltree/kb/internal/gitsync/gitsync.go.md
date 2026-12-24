@@ -5,14 +5,14 @@ generated_by: calltree
 
 ## New
 DaVinci · `internal/gitsync/gitsync.go:35` · go
-- Called by: `main` (cmd/knowledge-service/main.go:30)
+- Called by: `main` (cmd/knowledge-service/main.go:32)
 - Calls: `Syncer.git`
 - Tests: `TestCommitAndPushOneFile` (internal/gitsync/gitsync_test.go:52), `TestCommitDeletion` (internal/gitsync/gitsync_test.go:89), `TestCommitRefusesOtherBranch` (internal/gitsync/gitsync_test.go:107), `TestNewRejectsNonRepo` (internal/gitsync/gitsync_test.go:125), `TestWriteCommitsAndPushesWithGitSync` (mcp/quality_test.go:107)
 - Libraries: context, fmt, os, strings
 
 ## Syncer.Branch
 DaVinci · `internal/gitsync/gitsync.go:57` · go
-- Called by: `Server.commitFile` (mcp/server.go:74), `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `Server.commitFile` (mcp/server.go:74), `main`? (cmd/knowledge-service/main.go:32)
 
 ## Syncer.Commit
 DaVinci · `internal/gitsync/gitsync.go:61` · go

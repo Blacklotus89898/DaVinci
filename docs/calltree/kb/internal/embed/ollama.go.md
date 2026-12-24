@@ -5,13 +5,13 @@ generated_by: calltree
 
 ## NewOllamaProvider
 DaVinci · `internal/embed/ollama.go:28` · go
-- Called by: `applyEmbedConfig` (cmd/knowledge/main.go:48), `main` (cmd/knowledge-service/main.go:30)
+- Called by: `applyEmbedConfig` (cmd/knowledge/main.go:48), `main` (cmd/knowledge-service/main.go:32)
 - Calls: `OllamaProvider.embedWith`
 - Libraries: fmt, strings
 
 ## OllamaProvider.Dims
 DaVinci · `internal/embed/ollama.go:44` · go
-- Called by: `Store.SetProvider`? (internal/store/store.go:262), `Store.rebuildVocabAndVectors`? (internal/store/store.go:362), `applyEmbedConfig`? (cmd/knowledge/main.go:48), `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `Store.SetProvider`? (internal/store/store.go:262), `Store.rebuildVocabAndVectors`? (internal/store/store.go:362), `applyEmbedConfig`? (cmd/knowledge/main.go:48), `main`? (cmd/knowledge-service/main.go:32)
 
 ## OllamaProvider.Embed
 DaVinci · `internal/embed/ollama.go:47` · go

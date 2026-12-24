@@ -43,7 +43,7 @@ DaVinci · `internal/store/store.go:201` · go
 
 ## Open
 DaVinci · `internal/store/store.go:210` · go
-- Called by: `main` (cmd/knowledge-service/main.go:30), `main` (cmd/knowledge/main.go:14)
+- Called by: `main` (cmd/knowledge-service/main.go:32), `main` (cmd/knowledge/main.go:14)
 - Calls: `Store.generation`, `Store.reloadIDF`, `migrateToV2`, `migrateToV3`
 - Tests: `BenchmarkHybridCold` (internal/store/store_test.go:606), `BenchmarkHybridWarm` (internal/store/store_test.go:626), `BenchmarkIngest` (internal/store/store_test.go:582), `TestSchemaMigrationFromV1` (internal/store/store_test.go:545), `TestToolCallWriteWithDocsPath` (mcp/server_test.go:386), `TestWriteCommitsAndPushesWithGitSync` (mcp/quality_test.go:107), `TestWriteInOneProcessInvalidatesTheOther` (internal/store/quality_test.go:84), `TestWriteWithoutDocsPathRejected` (mcp/server_test.go:658), `newTestServer` (mcp/server_test.go:18), `openTemp` (internal/store/store_test.go:41)
 - Libraries: database, fmt, sync
@@ -54,7 +54,7 @@ DaVinci · `internal/store/store.go:256` · go
 
 ## Store.SetProvider
 DaVinci · `internal/store/store.go:262` · go
-- Called by: `applyEmbedConfig` (cmd/knowledge/main.go:48), `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `applyEmbedConfig` (cmd/knowledge/main.go:48), `main`? (cmd/knowledge-service/main.go:32)
 - Calls: `Store.setMeta`
 - Guessed: `OllamaProvider.Dims`? (internal/embed/ollama.go:44)
 - Tests: `TestUnchangedChunksKeepVectorsAcrossIngest`? (internal/store/store_test.go:437), `TestVectorsSurviveProviderFallback`? (internal/store/store_test.go:403)
@@ -67,11 +67,11 @@ DaVinci · `internal/store/store.go:284` · go
 
 ## Store.SetTFIDFDims
 DaVinci · `internal/store/store.go:292` · go
-- Called by: `applyEmbedConfig` (cmd/knowledge/main.go:48), `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `applyEmbedConfig` (cmd/knowledge/main.go:48), `main`? (cmd/knowledge-service/main.go:32)
 
 ## Store.SetMaxConns
 DaVinci · `internal/store/store.go:299` · go
-- Called by: `main`? (cmd/knowledge-service/main.go:30)
+- Called by: `main`? (cmd/knowledge-service/main.go:32)
 - Libraries: database
 
 ## Store.vectorizeChunk

@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## Ingest
 DaVinci · `internal/store/ingest.go:35` · go
-- Called by: `doIngest` (cmd/knowledge/main.go:67), `main` (cmd/knowledge-service/main.go:30)
+- Called by: `doIngest` (cmd/knowledge/main.go:67), `main` (cmd/knowledge-service/main.go:32)
 - Calls: `LRU.Purge` (internal/cache/cache.go:60), `Store.DeleteDocument` (internal/store/store.go:572), `Store.bumpGeneration` (internal/store/store.go:72), `Store.rebuildVocabAndVectors` (internal/store/store.go:362), `ingestDoc`, `loadDocs`
 - Guessed: `Syncer.Commit`? (internal/gitsync/gitsync.go:61)
 - Tests: `BenchmarkHybridCold` (internal/store/store_test.go:606), `BenchmarkHybridWarm` (internal/store/store_test.go:626), `BenchmarkIngest` (internal/store/store_test.go:582), `TestHeadingOnlySectionsAreNotIndexed` (internal/store/quality_test.go:53), `TestMountSurvivesReingestAndPersonalWrite` (mcp/mount_test.go:89), `TestReIngestKeepsUpdatedAtOfUnchangedChunks` (internal/store/quality_test.go:12), `TestReIngestPreservesOtherDocs` (internal/store/store_test.go:201), `TestSearchPathPrefix` (internal/store/store_test.go:460), `TestSearchPathPrefix` (mcp/server_test.go:636), `TestTagsIndexedAndListed` (internal/store/store_test.go:495), `TestToolCallDelete` (mcp/server_test.go:268), `TestToolCallListAfterIngest` (mcp/server_test.go:252), `TestToolCallSearchHit` (mcp/server_test.go:156), `TestUnchangedChunksKeepVectorsAcrossIngest` (internal/store/store_test.go:437), `TestVectorsSurviveProviderFallback` (internal/store/store_test.go:403), `newMountServer` (mcp/mount_test.go:15), `seedDocs` (internal/store/store_test.go:53)
