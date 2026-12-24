@@ -240,7 +240,7 @@ Set them in `<repo>/knowledge.env` (preferred) or the environment; the environme
 | `EMBED_URL` | `http://localhost:11434` | Ollama base URL |
 | `EMBED_MODEL` | `nomic-embed-text` | Ollama model name |
 | `EMBED_DIMS` | `1024` | TF-IDF vector dimension (only when provider is TF-IDF) |
-| `AUTH_TOKEN` | _(unset = no auth)_ | Bearer token for HTTP mode |
+| `AUTH_TOKEN` | _(unset)_ | Bearer token for HTTP mode. Required unless `--http` binds only loopback (`127.0.0.1:3737`): the server refuses to start otherwise |
 
 ## Smoke Test (stdio mode)
 
@@ -254,7 +254,7 @@ echo '{"jsonrpc":"2.0","method":"ping","id":1}' | knowledge-service
 ## HTTP Mode (non-MCP clients)
 
 ```bash
-knowledge-service --http :3737
+AUTH_TOKEN=$(openssl rand -hex 32) knowledge-service --http :3737   # or --http 127.0.0.1:3737 without a token
 ```
 
 Exposes:
@@ -262,7 +262,7 @@ Exposes:
 - `GET /schema.json` — OpenAI function-calling schema (for GPT-4o, Gemini, Ollama)
 - `GET /health` — readiness probe (includes DB ping; returns 503 if DB is unavailable)
 
-> **Note**: Set `AUTH_TOKEN` to require `Authorization: Bearer <token>` on all requests (the `/health` endpoint is always exempt).
+> **Note**: with `AUTH_TOKEN` set, every request needs `Authorization: Bearer <token>` (`/health` is always exempt). Without it, the server starts only on a loopback address such as `127.0.0.1:3737`: `/mcp` can write and delete docs, so an open port without a token is refused.
 
 ## Docker
 
