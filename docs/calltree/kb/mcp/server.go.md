@@ -26,21 +26,20 @@ DaVinci · `mcp/server.go:58` · go
 ## Server.Wait
 DaVinci · `mcp/server.go:62` · go
 - Called by: `main`? (cmd/knowledge-service/main.go:30)
-- Tests: `TestLRUConcurrent`? (internal/cache/cache_test.go:45), `TestWriteCommitsAndPushesWithGitSync`? (mcp/quality_test.go:107)
-- Libraries: time
+- Tests: `TestWriteCommitsAndPushesWithGitSync`? (mcp/quality_test.go:107)
+- Libraries: log, sync, time
 
 ## Server.commitFile
 DaVinci · `mcp/server.go:74` · go
 - Called by: `Server.toolDelete` (mcp/server.go:780), `Server.toolWrite` (mcp/server.go:560)
-- Calls: `Server.pushAsync`
-- Guessed: `Syncer.Branch`? (internal/gitsync/gitsync.go:57), `Syncer.Commit`? (internal/gitsync/gitsync.go:61)
-- Libraries: errors
+- Calls: `Server.pushAsync`, `Syncer.Branch` (internal/gitsync/gitsync.go:57), `Syncer.Commit` (internal/gitsync/gitsync.go:61)
+- Libraries: errors, log
 
 ## Server.pushAsync
 DaVinci · `mcp/server.go:95` · go
 - Called by: `Server.commitFile` (mcp/server.go:74)
-- Calls: `Acquire` (internal/lock/lock.go:24), `Server.lockPath`
-- Guessed: `Syncer.Push`? (internal/gitsync/gitsync.go:88)
+- Calls: `Acquire` (internal/lock/lock.go:24), `Server.lockPath`, `Syncer.Push` (internal/gitsync/gitsync.go:88)
+- Libraries: log, sync
 
 ## NewServer
 DaVinci · `mcp/server.go:115` · go
@@ -56,33 +55,35 @@ DaVinci · `mcp/server.go:120` · go
 DaVinci · `mcp/server.go:126` · go
 - Called by: `Syncer.git`? (internal/gitsync/gitsync.go:101), `main`? (cmd/knowledge-service/main.go:30)
 - Calls: `Server.handle`
-- Tests: `exchangeAll`? (mcp/server_test.go:58), `exchange`? (mcp/server_test.go:31)
-- Libraries: bufio, encoding
+- Tests: `exchangeAll` (mcp/server_test.go:58), `exchange` (mcp/server_test.go:31)
+- Libraries: bufio, encoding, log
 
 ## Server.HandleRequest
 DaVinci · `mcp/server.go:148` · go
-- Called by: `runHTTP`? (cmd/knowledge-service/main.go:148)
+- Called by: `runHTTP` (cmd/knowledge-service/main.go:151)
 - Calls: `Server.handle`, `Server.replyErr`
 - Libraries: encoding
 
 ## OpenAITools
 DaVinci · `mcp/server.go:161` · go
-- Called by: `runHTTP` (cmd/knowledge-service/main.go:148)
+- Called by: `runHTTP` (cmd/knowledge-service/main.go:151)
 - Calls: `toolsList`
 
 ## Server.reply
 DaVinci · `mcp/server.go:197` · go
 - Called by: `Server.handle` (mcp/server.go:207), `Server.toolDelete` (mcp/server.go:780), `Server.toolGetTool` (mcp/server.go:855), `Server.toolList` (mcp/server.go:733), `Server.toolRead` (mcp/server.go:456), `Server.toolSearch` (mcp/server.go:407), `Server.toolWrite` (mcp/server.go:560)
+- Libraries: encoding
 
 ## Server.replyErr
 DaVinci · `mcp/server.go:201` · go
 - Called by: `Server.HandleRequest` (mcp/server.go:148), `Server.handleToolCall` (mcp/server.go:376), `Server.handle` (mcp/server.go:207), `Server.toolDelete` (mcp/server.go:780), `Server.toolGetTool` (mcp/server.go:855), `Server.toolList` (mcp/server.go:733), `Server.toolRead` (mcp/server.go:456), `Server.toolSearch` (mcp/server.go:407), `Server.toolWrite` (mcp/server.go:560)
+- Libraries: encoding
 
 ## Server.handle
 DaVinci · `mcp/server.go:207` · go
 - Called by: `Server.HandleRequest` (mcp/server.go:148), `Server.Run` (mcp/server.go:126)
 - Calls: `Server.handleToolCall`, `Server.replyErr`, `Server.reply`, `negotiateVersion`, `toolsList`
-- Libraries: encoding, fmt
+- Libraries: encoding, fmt, log
 
 ## toolsList
 DaVinci · `mcp/server.go:250` · go
@@ -97,9 +98,8 @@ DaVinci · `mcp/server.go:376` · go
 ## Server.toolSearch
 DaVinci · `mcp/server.go:407` · go
 - Called by: `Server.handleToolCall` (mcp/server.go:376)
-- Calls: `Search` (internal/store/search.go:28), `Server.replyErr`, `Server.reply`, `allWeak`, `formatResults`
-- Guessed: `Store.HasProvider`? (internal/store/store.go:284), `Store.LogGap`? (internal/store/freshness.go:56)
-- Libraries: encoding, strings
+- Calls: `Search` (internal/store/search.go:28), `Server.replyErr`, `Server.reply`, `Store.HasProvider` (internal/store/store.go:284), `Store.LogGap` (internal/store/freshness.go:56), `allWeak`, `formatResults`
+- Libraries: encoding, log, strings
 
 ## Server.toolRead
 DaVinci · `mcp/server.go:456` · go
@@ -123,7 +123,7 @@ DaVinci · `mcp/server.go:537` · go
 DaVinci · `mcp/server.go:560` · go
 - Called by: `Server.handleToolCall` (mcp/server.go:376)
 - Calls: `Acquire` (internal/lock/lock.go:24), `IngestOne` (internal/store/ingest.go:96), `Server.commitFile`, `Server.lockPath`, `Server.mountOf`, `Server.replyErr`, `Server.reply`, `demoteHeadings`, `readOnlyErr`, `safeFilePath`, `upsertMarkdownSection`
-- Libraries: encoding, fmt, os, path, strings
+- Libraries: encoding, fmt, log, os, path, strings
 
 ## upsertMarkdownSection
 DaVinci · `mcp/server.go:626` · go
@@ -157,28 +157,26 @@ DaVinci · `mcp/server.go:718` · go
 ## Server.toolList
 DaVinci · `mcp/server.go:733` · go
 - Called by: `Server.handleToolCall` (mcp/server.go:376)
-- Calls: `Server.replyErr`, `Server.reply`
-- Guessed: `Store.ListDocuments`? (internal/store/store.go:535)
-- Libraries: encoding, fmt, strings
+- Calls: `Server.replyErr`, `Server.reply`, `Store.ListDocuments` (internal/store/store.go:535)
+- Libraries: encoding, fmt, log, strings
 
 ## Server.toolDelete
 DaVinci · `mcp/server.go:780` · go
 - Called by: `Server.handleToolCall` (mcp/server.go:376)
-- Calls: `Acquire` (internal/lock/lock.go:24), `Server.commitFile`, `Server.lockPath`, `Server.mountOf`, `Server.replyErr`, `Server.reply`, `readOnlyErr`, `safeFilePath`
-- Guessed: `Store.DeleteDocument`? (internal/store/store.go:572)
-- Libraries: encoding, fmt, os, strings
+- Calls: `Acquire` (internal/lock/lock.go:24), `Server.commitFile`, `Server.lockPath`, `Server.mountOf`, `Server.replyErr`, `Server.reply`, `Store.DeleteDocument` (internal/store/store.go:572), `readOnlyErr`, `safeFilePath`
+- Libraries: encoding, fmt, log, os, strings
 
 ## Server.toolGetTool
 DaVinci · `mcp/server.go:855` · go
 - Called by: `Server.handleToolCall` (mcp/server.go:376)
 - Calls: `Search` (internal/store/search.go:28), `Server.replyErr`, `Server.reply`, `Split` (internal/chunker/chunker.go:31), `extractCodeBlock`, `formatToolFile`, `safeFilePath`, `slugify`
-- Libraries: encoding, fmt, os
+- Libraries: encoding, fmt, os, strings
 
 ## formatToolFile
 DaVinci · `mcp/server.go:921` · go
 - Called by: `Server.toolGetTool` (mcp/server.go:855)
 - Calls: `extractCodeBlock`
-- Libraries: fmt
+- Libraries: fmt, strings
 
 ## slugify
 DaVinci · `mcp/server.go:940` · go

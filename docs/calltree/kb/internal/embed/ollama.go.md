@@ -6,7 +6,7 @@ generated_by: calltree
 ## NewOllamaProvider
 DaVinci · `internal/embed/ollama.go:28` · go
 - Called by: `applyEmbedConfig` (cmd/knowledge/main.go:48), `main` (cmd/knowledge-service/main.go:30)
-- Guessed: `OllamaProvider.embedWith`?
+- Calls: `OllamaProvider.embedWith`
 - Libraries: fmt, strings
 
 ## OllamaProvider.Dims
@@ -20,7 +20,7 @@ DaVinci · `internal/embed/ollama.go:47` · go
 
 ## OllamaProvider.embedWith
 DaVinci · `internal/embed/ollama.go:51` · go
-- Called by: `NewOllamaProvider`? (internal/embed/ollama.go:28), `OllamaProvider.Embed` (internal/embed/ollama.go:47)
+- Called by: `NewOllamaProvider` (internal/embed/ollama.go:28), `OllamaProvider.Embed` (internal/embed/ollama.go:47)
 - Calls: `Normalize` (internal/embed/embed.go:151)
 - Guessed: `LRU.Set`? (internal/cache/cache.go:41)
 - Libraries: bytes, context, encoding, fmt, io, net

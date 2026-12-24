@@ -1,26 +1,26 @@
 flowchart LR
   subgraph g0["cmd/knowledge-service/main.go"]
     n0["main<br/><small>cmd/knowledge-service/main.go:30</small>"]
-    n1["env<br/><small>cmd/knowledge-service/main.go:240</small>"]
-    n2["logLevel<br/><small>cmd/knowledge-service/main.go:247</small>"]
-    n3["runHTTP<br/><small>cmd/knowledge-service/main.go:148</small>"]
-    n21["bearerAuth<br/><small>cmd/knowledge-service/main.go:225</small>"]
-    n22["withTimeout<br/><small>cmd/knowledge-service/main.go:215</small>"]
+    n1["env<br/><small>cmd/knowledge-service/main.go:243</small>"]
+    n2["logLevel<br/><small>cmd/knowledge-service/main.go:250</small>"]
+    n3["runHTTP<br/><small>cmd/knowledge-service/main.go:151</small>"]
+    n21["bearerAuth<br/><small>cmd/knowledge-service/main.go:228</small>"]
+    n22["withTimeout<br/><small>cmd/knowledge-service/main.go:218</small>"]
   end
   subgraph g1["internal/config/config.go"]
     n4["ApplyForExecutable<br/><small>internal/config/config.go:82</small>"]
-    n5["Mounts<br/><small>internal/config/config.go:137</small>"]
+    n5["Mounts<br/><small>internal/config/config.go:141</small>"]
     n25["Apply<br/><small>internal/config/config.go:45</small>"]
     n26["Root<br/><small>internal/config/config.go:31</small>"]
     n27["isDir<br/><small>internal/config/config.go:125</small>"]
-    n28["validMountName<br/><small>internal/config/config.go:168</small>"]
-    n48["readEnvFile<br/><small>internal/config/config.go:97</small>"]
+    n28["validMountName<br/><small>internal/config/config.go:175</small>"]
+    n47["readEnvFile<br/><small>internal/config/config.go:97</small>"]
   end
   subgraph g2["internal/embed/ollama.go"]
     n6["NewOllamaProvider<br/><small>internal/embed/ollama.go:28</small>"]
     n7["OllamaProvider.Dims<br/><small>internal/embed/ollama.go:44</small>"]
     n29["OllamaProvider.embedWith<br/><small>internal/embed/ollama.go:51</small>"]
-    n67["OllamaProvider.Embed<br/><small>internal/embed/ollama.go:47</small>"]
+    n66["OllamaProvider.Embed<br/><small>internal/embed/ollama.go:47</small>"]
   end
   subgraph g3["internal/gitsync/gitsync.go"]
     n8["New<br/><small>internal/gitsync/gitsync.go:35</small>"]
@@ -36,7 +36,7 @@ flowchart LR
     n11["Ingest<br/><small>internal/store/ingest.go:35</small>"]
     n34["ingestDoc<br/><small>internal/store/ingest.go:129</small>"]
     n35["loadDocs<br/><small>internal/store/ingest.go:238</small>"]
-    n51["buildDoc<br/><small>internal/store/ingest.go:202</small>"]
+    n50["buildDoc<br/><small>internal/store/ingest.go:202</small>"]
   end
   subgraph g6["internal/store/store.go"]
     n12["Open<br/><small>internal/store/store.go:210</small>"]
@@ -51,9 +51,9 @@ flowchart LR
     n41["migrateToV2<br/><small>internal/store/store.go:173</small>"]
     n42["migrateToV3<br/><small>internal/store/store.go:187</small>"]
     n43["Store.setMeta<br/><small>internal/store/store.go:201</small>"]
-    n52["Store.invalidateVecs<br/><small>internal/store/store.go:528</small>"]
-    n56["Store.vectorizeChunk<br/><small>internal/store/store.go:304</small>"]
-    n57["isDupColumnErr<br/><small>internal/store/store.go:166</small>"]
+    n51["Store.invalidateVecs<br/><small>internal/store/store.go:528</small>"]
+    n55["Store.vectorizeChunk<br/><small>internal/store/store.go:304</small>"]
+    n56["isDupColumnErr<br/><small>internal/store/store.go:166</small>"]
   end
   subgraph g7["mcp/server.go"]
     n16["NewServer<br/><small>mcp/server.go:115</small>"]
@@ -64,44 +64,44 @@ flowchart LR
     n23["OpenAITools<br/><small>mcp/server.go:161</small>"]
     n24["Server.HandleRequest<br/><small>mcp/server.go:148</small>"]
     n44["Server.handle<br/><small>mcp/server.go:207</small>"]
-    n46["toolsList<br/><small>mcp/server.go:250</small>"]
-    n47["Server.replyErr<br/><small>mcp/server.go:201</small>"]
-    n58["Server.handleToolCall<br/><small>mcp/server.go:376</small>"]
-    n59["Server.reply<br/><small>mcp/server.go:197</small>"]
-    n60["negotiateVersion<br/><small>mcp/server.go:1001</small>"]
-    n68["Server.toolDelete<br/><small>mcp/server.go:780</small>"]
-    n69["Server.toolGetTool<br/><small>mcp/server.go:855</small>"]
-    n70["Server.toolList<br/><small>mcp/server.go:733</small>"]
-    n71["Server.toolRead<br/><small>mcp/server.go:456</small>"]
-    n72["Server.toolSearch<br/><small>mcp/server.go:407</small>"]
-    n73["Server.toolWrite<br/><small>mcp/server.go:560</small>"]
+    n45["toolsList<br/><small>mcp/server.go:250</small>"]
+    n46["Server.replyErr<br/><small>mcp/server.go:201</small>"]
+    n57["Server.handleToolCall<br/><small>mcp/server.go:376</small>"]
+    n58["Server.reply<br/><small>mcp/server.go:197</small>"]
+    n59["negotiateVersion<br/><small>mcp/server.go:1001</small>"]
+    n67["Server.toolDelete<br/><small>mcp/server.go:780</small>"]
+    n68["Server.toolGetTool<br/><small>mcp/server.go:855</small>"]
+    n69["Server.toolList<br/><small>mcp/server.go:733</small>"]
+    n70["Server.toolRead<br/><small>mcp/server.go:456</small>"]
+    n71["Server.toolSearch<br/><small>mcp/server.go:407</small>"]
+    n72["Server.toolWrite<br/><small>mcp/server.go:560</small>"]
+    n79["Server.commitFile<br/><small>mcp/server.go:74</small>"]
   end
   subgraph g8["internal/cache/cache.go"]
     n32["LRU.Purge<br/><small>internal/cache/cache.go:60</small>"]
-    n45["LRU.Get<br/><small>internal/cache/cache.go:29</small>"]
-    n49["LRU.Set<br/><small>internal/cache/cache.go:41</small>"]
+    n48["LRU.Set<br/><small>internal/cache/cache.go:41</small>"]
   end
   subgraph g9["internal/embed/embed.go"]
-    n50["Normalize<br/><small>internal/embed/embed.go:151</small>"]
-    n53["SmoothedIDF<br/><small>internal/embed/embed.go:109</small>"]
-    n54["ToBytes<br/><small>internal/embed/embed.go:167</small>"]
-    n55["Tokenize<br/><small>internal/embed/embed.go:72</small>"]
-    n65["TermFreq<br/><small>internal/embed/embed.go:92</small>"]
-    n66["Vectorize<br/><small>internal/embed/embed.go:115</small>"]
-    n79["hashTerm<br/><small>internal/embed/embed.go:193</small>"]
+    n49["Normalize<br/><small>internal/embed/embed.go:151</small>"]
+    n52["SmoothedIDF<br/><small>internal/embed/embed.go:109</small>"]
+    n53["ToBytes<br/><small>internal/embed/embed.go:167</small>"]
+    n54["Tokenize<br/><small>internal/embed/embed.go:72</small>"]
+    n64["TermFreq<br/><small>internal/embed/embed.go:92</small>"]
+    n65["Vectorize<br/><small>internal/embed/embed.go:115</small>"]
+    n78["hashTerm<br/><small>internal/embed/embed.go:193</small>"]
   end
   subgraph g10["internal/chunker/chunker.go"]
-    n61["FreshnessOf<br/><small>internal/chunker/chunker.go:136</small>"]
-    n62["Split<br/><small>internal/chunker/chunker.go:31</small>"]
-    n63["Tags<br/><small>internal/chunker/chunker.go:172</small>"]
-    n74["frontmatterBlock<br/><small>internal/chunker/chunker.go:105</small>"]
-    n75["isFence<br/><small>internal/chunker/chunker.go:193</small>"]
-    n76["splitLarge<br/><small>internal/chunker/chunker.go:200</small>"]
-    n77["stripFrontmatter<br/><small>internal/chunker/chunker.go:97</small>"]
+    n60["FreshnessOf<br/><small>internal/chunker/chunker.go:136</small>"]
+    n61["Split<br/><small>internal/chunker/chunker.go:31</small>"]
+    n62["Tags<br/><small>internal/chunker/chunker.go:172</small>"]
+    n73["frontmatterBlock<br/><small>internal/chunker/chunker.go:105</small>"]
+    n74["isFence<br/><small>internal/chunker/chunker.go:193</small>"]
+    n75["splitLarge<br/><small>internal/chunker/chunker.go:200</small>"]
+    n76["stripFrontmatter<br/><small>internal/chunker/chunker.go:97</small>"]
   end
   subgraph g11["internal/store/freshness.go"]
-    n64["pinDate<br/><small>internal/store/freshness.go:88</small>"]
-    n78["readVerifiedAt<br/><small>internal/store/freshness.go:100</small>"]
+    n63["pinDate<br/><small>internal/store/freshness.go:88</small>"]
+    n77["readVerifiedAt<br/><small>internal/store/freshness.go:100</small>"]
   end
   n0 --> n1
   n0 --> n2
@@ -127,111 +127,116 @@ flowchart LR
   n3 --> n1
   n3 --> n22
   n3 --> n23
-  n3 -.->|?| n24
+  n3 --> n24
   n4 --> n25
   n4 --> n26
   n5 --> n27
   n5 --> n28
-  n6 -.->|?| n29
-  n8 -.->|?| n30
+  n6 --> n29
+  n8 --> n30
   n10 --> n31
-  n11 -.->|?| n32
+  n11 --> n32
   n11 -.->|?| n33
   n11 --> n34
   n11 --> n35
-  n11 -.->|?| n36
-  n11 -.->|?| n37
-  n11 -.->|?| n38
-  n12 -.->|?| n39
-  n12 -.->|?| n40
+  n11 --> n36
+  n11 --> n37
+  n11 --> n38
+  n12 --> n39
+  n12 --> n40
   n12 --> n41
   n12 --> n42
   n14 -.->|?| n7
   n14 --> n43
   n18 --> n44
-  n21 -.->|?| n45
-  n23 --> n46
+  n23 --> n45
   n24 --> n44
-  n24 --> n47
+  n24 --> n46
   n25 --> n27
-  n25 --> n48
-  n29 -.->|?| n49
-  n29 --> n50
+  n25 --> n47
+  n29 -.->|?| n48
+  n29 --> n49
   n30 -.->|?| n18
   n33 --> n30
-  n35 --> n51
-  n36 -.->|?| n32
+  n35 --> n50
+  n36 --> n32
   n36 -.->|?| n33
   n36 --> n37
-  n36 --> n52
+  n36 --> n51
+  n38 --> n52
   n38 --> n53
   n38 --> n54
-  n38 --> n55
   n38 -.->|?| n7
   n38 -.->|?| n33
   n38 --> n43
-  n38 --> n56
-  n41 --> n57
-  n42 --> n57
+  n38 --> n55
+  n41 --> n56
+  n42 --> n56
+  n44 --> n57
   n44 --> n58
-  n44 --> n59
-  n44 --> n47
-  n44 --> n60
   n44 --> n46
-  n51 --> n61
-  n51 --> n62
-  n51 --> n63
-  n51 --> n64
-  n56 --> n65
-  n56 --> n55
-  n56 --> n66
-  n56 -.->|?| n67
-  n58 --> n47
-  n58 --> n68
-  n58 --> n69
-  n58 --> n70
-  n58 --> n71
-  n58 --> n72
-  n58 --> n73
+  n44 --> n59
+  n44 --> n45
+  n50 --> n60
+  n50 --> n61
+  n50 --> n62
+  n50 --> n63
+  n55 --> n64
+  n55 --> n54
+  n55 --> n65
+  n55 -.->|?| n66
+  n57 --> n46
+  n57 --> n67
+  n57 --> n68
+  n57 --> n69
+  n57 --> n70
+  n57 --> n71
+  n57 --> n72
+  n60 --> n73
   n61 --> n74
-  n62 --> n75
-  n62 --> n76
-  n62 --> n77
-  n63 --> n74
-  n64 --> n78
-  n66 --> n50
-  n66 --> n79
-  n67 --> n29
-  n68 --> n10
-  n68 -.->|?| n36
-  n68 --> n59
-  n68 --> n47
-  n69 --> n62
-  n69 --> n59
-  n69 --> n47
-  n70 --> n59
-  n70 --> n47
-  n71 --> n62
-  n71 --> n59
-  n71 --> n47
-  n72 --> n59
-  n72 --> n47
-  n73 --> n10
-  n73 --> n59
-  n73 --> n47
-  n77 --> n74
-  t0["+5 more"]:::faint
-  n68 -.- t0
+  n61 --> n75
+  n61 --> n76
+  n62 --> n73
+  n63 --> n77
+  n65 --> n49
+  n65 --> n78
+  n66 --> n29
+  n67 --> n10
+  n67 --> n36
+  n67 --> n79
+  n67 --> n58
+  n67 --> n46
+  n68 --> n61
+  n68 --> n58
+  n68 --> n46
+  n69 --> n58
+  n69 --> n46
+  n70 --> n61
+  n70 --> n58
+  n70 --> n46
+  n71 --> n58
+  n71 --> n46
+  n72 --> n10
+  n72 --> n79
+  n72 --> n58
+  n72 --> n46
+  n76 --> n73
+  n79 --> n9
+  n79 --> n33
+  t0["+4 more"]:::faint
+  n67 -.- t0
   t1["+5 more"]:::faint
-  n69 -.- t1
+  n68 -.- t1
   t2["+1 more"]:::faint
-  n70 -.- t2
+  n69 -.- t2
   t3["+3 more"]:::faint
-  n71 -.- t3
+  n70 -.- t3
   t4["+5 more"]:::faint
-  n72 -.- t4
-  t5["+8 more"]:::faint
-  n73 -.- t5
+  n71 -.- t4
+  t5["+7 more"]:::faint
+  n72 -.- t5
   t6["+1 more"]:::faint
-  n76 -.- t6
+  n75 -.- t6
+  t7["+1 more"]:::faint
+  n79 -.- t7
   classDef faint fill:#eee,stroke:#bbb,color:#777

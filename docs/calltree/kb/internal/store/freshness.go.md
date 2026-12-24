@@ -13,15 +13,18 @@ DaVinci · `internal/store/freshness.go:31` · go
 
 ## Store.DocStatusOf
 DaVinci · `internal/store/freshness.go:44` · go
+- Libraries: database
 
 ## Store.LogGap
 DaVinci · `internal/store/freshness.go:56` · go
-- Called by: `Server.toolSearch`? (mcp/server.go:407)
+- Called by: `Server.toolSearch` (mcp/server.go:407)
+- Libraries: database
 
 ## Store.Gaps
 DaVinci · `internal/store/freshness.go:67` · go
-- Called by: `doGaps`? (cmd/knowledge/main.go:88)
+- Called by: `doGaps` (cmd/knowledge/main.go:91)
 - Tests: `TestSearchLogsGaps`? (mcp/mount_test.go:105)
+- Libraries: database
 
 ## pinDate
 DaVinci · `internal/store/freshness.go:88` · go

@@ -29,16 +29,16 @@ DaVinci · `internal/config/config.go:97` · go
 
 ## isDir
 DaVinci · `internal/config/config.go:125` · go
-- Called by: `Apply` (internal/config/config.go:45), `Mounts` (internal/config/config.go:137)
+- Called by: `Apply` (internal/config/config.go:45), `Mounts` (internal/config/config.go:141)
 - Libraries: os
 
 ## Mounts
-DaVinci · `internal/config/config.go:137` · go
+DaVinci · `internal/config/config.go:141` · go
 - Called by: `doIngest` (cmd/knowledge/main.go:67), `main` (cmd/knowledge-service/main.go:30)
 - Calls: `isDir`, `validMountName`
-- Tests: `TestMounts` (internal/config/mounts_test.go:9)
+- Tests: `TestMountsSkipsMissingCodeMaps` (internal/config/mounts_test.go:42), `TestMounts` (internal/config/mounts_test.go:9)
 - Libraries: fmt, path, strings
 
 ## validMountName
-DaVinci · `internal/config/config.go:168` · go
-- Called by: `Mounts` (internal/config/config.go:137)
+DaVinci · `internal/config/config.go:175` · go
+- Called by: `Mounts` (internal/config/config.go:141)
