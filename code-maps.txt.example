@@ -1,0 +1,7 @@
+# Code maps: repos whose CallTree pages (docs/calltree/kb on main) DaVinci mounts.
+# Copy to code-maps.txt, then run scripts/code-maps.sh (or kb-sync, which runs it).
+# One name=owner/repo per line; each is mounted read-only as code-<name>/.
+warden=Blacklotus89898/Warden
+mtl-events=Blacklotus89898/MTL-Events
+petal=Blacklotus89898/Petal
+grove=Blacklotus89898/Grove

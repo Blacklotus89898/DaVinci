@@ -105,6 +105,21 @@ KB_MOUNTS=csus=../martlet-csus/knowledge
 - **Gaps**: searches that return nothing or only weak matches are logged; `bin/knowledge gaps`
   lists the most-asked ones — the next things worth writing.
 
+## Code maps (who calls what, in your repos)
+
+[CallTree](https://github.com/Blacklotus89898/CallTree)'s Action, with `kb: "true"`, commits one page per source file to `docs/calltree/kb/` on every push to `main`. Each function's section says where it is, who calls it, and what it calls. DaVinci mounts those pages read-only, one mount per repo, so `search_knowledge "who calls SnapshotFile"` answers from `main` as of the last sync.
+
+```bash
+cp code-maps.txt.example code-maps.txt   # one name=owner/repo per line
+sh scripts/code-maps.sh                  # or pwsh scripts/code-maps.ps1
+```
+
+- Each repo gets a small sparse clone of `main` in `code-maps/<name>/` (gitignored), holding only `docs/calltree/kb`. It is mounted as `code-<name>/`.
+- The script rewrites only the `code-*` entries of `KB_MOUNTS` in `knowledge.env`. Other mounts (`csus=…`) and the `map-repo` skill's `code-local-*` maps are kept.
+- A repo with no pages on `main` yet is skipped with a message.
+- `kb-sync` runs it after its own pull when `code-maps.txt` exists. Restart the session to re-index, as with any pull.
+- Private repos clone with your normal git credentials, and the pages stay on this machine.
+
 ## Wiring into OpenCode
 
 Copy `opencode.json` to your workspace root (it's already in this repo — adjust the `command` path if needed) and restart OpenCode.

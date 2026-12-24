@@ -38,6 +38,11 @@ jobs:
           go build -ldflags="-s -w" -o /dev/null ./cmd/knowledge-service
           go build -ldflags="-s -w" -o /dev/null ./cmd/knowledge
 
+      - name: Script tests (code-maps, sh and pwsh)
+        run: |
+          sh scripts/code-maps_test.sh
+          CODE_MAPS_CMD="pwsh -NoProfile -File scripts/code-maps.ps1" sh scripts/code-maps_test.sh
+
       - name: Summary
         if: always()
         run: |

@@ -18,3 +18,5 @@ if [ -n "$(git status --porcelain -- docs)" ]; then
 else
   echo "knowledge base up to date (nothing local to push)"
 fi
+
+if [ -f code-maps.txt ]; then sh scripts/code-maps.sh; fi
