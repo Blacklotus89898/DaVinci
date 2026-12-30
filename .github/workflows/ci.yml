@@ -159,3 +159,5 @@ jobs:
           exit-code: "1"
       - name: Runs as nonroot
         run: test "$(docker image inspect -f '{{.Config.User}}' knowledge-service:scan)" = "nonroot:nonroot"
+      - name: Compose file starts (valid, pinned, working healthchecks)
+        run: bash .github/scripts/check-compose.sh

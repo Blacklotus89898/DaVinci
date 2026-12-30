@@ -21,7 +21,7 @@ services:
       EMBED_MODEL: nomic-embed-text
       LOG_LEVEL: info
       # Required: port 3737 is published, and /mcp can write and delete docs. Put it in .env.
-      AUTH_TOKEN: ${AUTH_TOKEN:?set AUTH_TOKEN in .env (for example: openssl rand -hex 32)}
+      AUTH_TOKEN: "${AUTH_TOKEN:?set AUTH_TOKEN in .env, for example with openssl rand -hex 32}"
     command: ["-http", ":3737"]
     depends_on:
       ollama:
@@ -30,12 +30,15 @@ services:
     # http://localhost:3737/health from outside (it needs no token).
 
   ollama:
-    image: ollama/ollama:latest
+    # Pinned like everything else; Dependabot does not move compose files, so
+    # bump it by hand.
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
     restart: unless-stopped
     volumes:
       - ollama-models:/root/.ollama
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      # The image has no curl or wget; the CLI asks the local server.
+      test: ["CMD", "ollama", "list"]
       interval: 10s
       timeout: 5s
       retries: 5
