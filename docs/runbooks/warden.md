@@ -7,10 +7,16 @@ Warden (github.com/Blacklotus89898/Warden, ns `warden`, Homelab ADR 0011) receiv
 ### Look at what it did
 ```
 kubectl -n warden port-forward svc/warden 18080:8080
-curl localhost:18080/investigations          # recent bundles
-curl localhost:18080/investigations/<id>     # one full evidence bundle
+# /investigations needs the API token (Secret warden-api-token); it stays in the variable, never echo it
+T=$(kubectl -n warden get secret warden-api-token -o jsonpath='{.data.token}' | base64 -d)
+curl -H "Authorization: Bearer $T" localhost:18080/investigations          # recent bundles
+curl -H "Authorization: Bearer $T" localhost:18080/investigations/<id>     # one full evidence bundle
 kubectl -n warden logs deploy/warden -c warden
 ```
+Without the token `/investigations` answers 401 and counts it in `warden_alerts_unauthorized_total`.
+
+### WardenRejectingAlerts
+Warden refused posts to `/alerts` without the right token. Usually Alertmanager's copy (`warden-api-token` in ns `monitoring`, mounted at `/etc/vm/secrets/warden-api-token/token`) and Warden's copy (ns `warden`) differ after a rotation: reseal both with the same value. Alerts refused meanwhile are not investigated; Alertmanager retries them.
 
 ### WardenNotifyFailing
 Digests aren't reaching ntfy, but bundles are still journaled. Check the ntfy pod in ns `monitoring` and the `notify.error` events. Nothing is lost; read the bundles through the API.
